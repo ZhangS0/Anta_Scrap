@@ -1,0 +1,26 @@
+[MERGE_ZONE_ELEMENT] name=维度和指标 cdId=tefb914ae35794848b1c3ff1 keys=['group', 'selectorType']
+[FIELD] 配货季 | ds=m391623b | cdId=a246f65faa2c34800ac3ddfd | 同名但fdId不同(维度表)
+[FIELD] 业务区域名称 | ds=c4d1069b | cdId=le995b5ea34c446efb7704b1 | 需映射→['业务类型']
+[FIELD] 区域分公司名称 | ds=c4d1069b | cdId=m43e8bcd964d34fd2b671373 | 需映射→['分公司名称', '分公司代码']
+[FIELD] 经营区域名称 | ds=c4d1069b | cdId=mbb310453ca744101bdfcca5 | 需映射→['经营类型']
+[FIELD] 门店代码 | ds=c4d1069b | cdId=f025cc60d1ffd4b45b453ad5 | 同名但fdId不同(维度表)
+[FIELD] 门店名称 | ds=c4d1069b | cdId=q63a8654671f94e48b474f6e | 同名但fdId不同(维度表)
+[FIELD] 门店性质名称 | ds=c4d1069b | cdId=j9f592dccf4d84f6698142ca | 需映射→['门店性质']
+[FIELD] 品牌大区 | ds=c4d1069b | cdId=f9ca4c739bee84d899dc68f1 | 同名但fdId不同(维度表)
+[FIELD] 渠道品牌名称 | ds=c4d1069b | cdId=q8488b957f71642e5baa841b | 需映射→['渠道品牌']
+[FIELD] 经营类型描述 | ds=c4d1069b | cdId=oe2ada7c9929e4b6c84c6942 | 需映射→['经营类型']
+[FIELD] 门店类型明细描述 | ds=c4d1069b | cdId=tad67307f09734ab1bb505c3 | 需映射→['门店类型明细']
+[FIELD] 店仓标识 | ds=c4d1069b | cdId=tfc070a7e15e84f448c0749f | 同名但fdId不同(维度表)
+[FIELD] 大类名称 | ds=m391623b | cdId=ad432573340ff4696b4836c3 | 需映射→['大类']
+[FIELD] 中类名称 | ds=m391623b | cdId=j7c7aca2115304a0cb672aab | 需映射→['中类']
+[FIELD] 小类名称 | ds=m391623b | cdId=g31facc0cbdbb4cbb81a42d6 | 需映射→['小类']
+[FIELD] 品牌名称 | ds=m391623b | cdId=he9d155e1aa064e398db8710 | 需映射→['渠道品牌', '商品品牌']
+[FIELD] 系列名称 | ds=m391623b | cdId=q2e21e1353f4946e0b96e429 | 需映射→['系列']
+[FIELD] 产品子系列名称 | ds=m391623b | cdId=n0e0653ef70694f1c9487ede | 需映射→['子系列', '评审子系列']
+[FIELD] 货号 | ds=m391623b | cdId=eb55ba80229f145738256ac6 | 同名但fdId不同(维度表)
+[CALENDAR] name=上市日期 cdId=a5442cfb07ffd479c8011341 keys=['defaultValue', 'display', 'filterType', 'props', 'selectorType']
+[FIELD] 鞋名 | ds=m391623b | cdId=gc4c79d7977fc451b88b62b8 | 同名但fdId不同(维度表)
+[FIELD] 订单类型描述 | ds=m391623b | cdId=d51ff21e3de2446689ebc969 | 需映射→['订单类型']
+[FIELD] 概念品牌：GOLF | ds=m391623b | cdId=a4c10340a112e44b788bb29b | 同名但fdId不同(维度表)
+[FIELD] 主题代码 | ds=m391623b | cdId=q39b46701d1304b39ace91ca | 需映射→['主题']
+[FIELD] 期末日期(显示) | ds=f247e0dc | cdId=ffbc8c67f2aa748eb9741cc0 | 需映射→['上市日期(东北)']

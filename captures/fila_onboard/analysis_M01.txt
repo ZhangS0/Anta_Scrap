@@ -1,0 +1,26 @@
+[MERGE_ZONE_ELEMENT] name=维度 cdId=e1d3a7fea89d94fbab892855 keys=['group', 'selectorType']
+[FIELD] 业务区域名称 | ds=c4d1069b | cdId=nb883468335db48759e32c5a | 需映射→['业务类型']
+[FIELD] 区域分公司名称 | ds=c4d1069b | cdId=i503b527159b649219fb4be2 | 需映射→['分公司名称', '分公司代码']
+[FIELD] 经营区域名称 | ds=c4d1069b | cdId=n7ad6cf64eb4848eab3bdf40 | 需映射→[]
+[FIELD] CMS门店代码 | ds=c4d1069b | cdId=t2b95adde40374171a3f234d | 需映射→[]
+[FIELD] 门店名称 | ds=c4d1069b | cdId=gb68c57c90b994329af6741e | 同名但fdId不同(维度表)
+[FIELD] 门店类型明细描述 | ds=c4d1069b | cdId=r3c120e63de5f4914b77840d | 需映射→['门店类型明细']
+[FIELD] 渠道品牌名称 | ds=c4d1069b | cdId=g708a3774a0b64380a8a324b | 需映射→['渠道品牌']
+[FIELD] 门店性质名称 | ds=c4d1069b | cdId=s5b6a9a15601a40b0be29d45 | 需映射→['门店性质']
+[FIELD] 店仓标识 | ds=k47e54c9 | cdId=j839fb013246d4f4991bba31 | 直接
+[FIELD] 大类名称 | ds=m391623b | cdId=b9f77e42146344d5b90b64f0 | 需映射→['大类']
+[FIELD] 中类名称 | ds=m391623b | cdId=wc4af72b78a0a488d94156c2 | 需映射→['中类']
+[FIELD] 系列名称 | ds=m391623b | cdId=fa14b07bb7f0c4dab97b46ef | 需映射→['系列']
+[FIELD] 产品子系列名称 | ds=m391623b | cdId=dc05af6912096474eba064ec | 需映射→['子系列', '系列']
+[FIELD] 配货季 | ds=m391623b | cdId=pf20096fbbf3a42478d187f6 | 同名但fdId不同(维度表)
+[FIELD] 性别描 | ds=m391623b | cdId=eca4dca80a84840e6a79be97 | 需映射→['性别']
+[FIELD] 货号 | ds=m391623b | cdId=fc430b48aecdd4addb101c3f | 同名但fdId不同(维度表)
+[PARAM] 结束日期Fila | dpId=gc9429112633c4230a9dbdb5 | DATE | default={{{yesterday}}} | cdId=s85276cd56c784ca9b669cb9
+[FIELD] 币种 | ds=m391623b | cdId=e7d379843e1eb4dfa8e11453 | 同名但fdId不同(维度表)
+[FIELD] 经营类型描述 | ds=c4d1069b | cdId=n6fe41b1ffd30477490abad0 | 需映射→['门店类型', '订单类型']
+[FIELD] 小类名称 | ds=m391623b | cdId=ja3f6a5272f1446c1a94f861 | 需映射→['小类']
+[FIELD] 品牌名称 | ds=m391623b | cdId=geed807e505114747bf25a84 | 需映射→['渠道品牌', '商品品牌']
+[FIELD] 订单类型描述 | ds=m391623b | cdId=t935aa73331ec4dfda1ddb5a | 需映射→['订单类型']
+[FIELD] 鞋名 | ds=m391623b | cdId=t6cfe9bde1a7d483d9f680ad | 同名但fdId不同(维度表)
+[FIELD] 开发模式 | ds=m391623b | cdId=l808a9c6f01e646939d351dc | 需映射→['开发模式描述', '开发模式代码']
+[FIELD] 旧物料号/原货号 | ds=m391623b | cdId=w3ef3a51386b54c899dc42bd | 同名但fdId不同(维度表)

@@ -1,0 +1,19 @@
+[MERGE_ZONE_ELEMENT] name=合并的字段窗格 cdId=od5ebeeb1ff474c6db4b32a0 keys=['group', 'selectorType']
+[FIELD] 集合店 | ds=c4d1069b | cdId=k2aeaef4d720a4e969b7e2bc | 需映射→['集合店属性', '集合店属性代码']
+[FIELD] 区域分公司名称 | ds=c4d1069b | cdId=xbe513f7ff83344c0a497f42 | 需映射→['分公司名称', '分公司代码']
+[FIELD] 渠道品牌名称 | ds=c4d1069b | cdId=k1dbda770866340cb9f6a8b6 | 需映射→['渠道品牌']
+[FIELD] 业务区域名称 | ds=c4d1069b | cdId=paf1bc024bddc4f16bc1610f | 需映射→[]
+[FIELD] 门店类型明细描述 | ds=c4d1069b | cdId=q05b1116db0b84e1aa43fa6a | 需映射→['门店类型明细']
+[PARAM] 结束日期Fila | dpId=gc9429112633c4230a9dbdb5 | DATE | default={{{yesterday}}} | cdId=h6d924c6efec44ae5943aecf
+[FIELD] 门店类型描述 | ds=c4d1069b | cdId=lc1954f0f1c5a4420ae53350 | 需映射→[' 门店类型', '门店类型明细']
+[FIELD] 经营区域名称 | ds=c4d1069b | cdId=h4a946e47f8a34179a92bbb8 | 需映射→[]
+[FIELD] 经营类型描述 | ds=c4d1069b | cdId=l72e04413b7e849ad80cd217 | 需映射→[' 经营类型', '业绩归属经营类型描述']
+[FIELD] 门店名称 | ds=c4d1069b | cdId=t68b10c9b7b094069b21ad27 | 同名但fdId不同(维度表)
+[FIELD] 商场名称 | ds=c4d1069b | cdId=wadea9da8065442bfbf2287e | 同名但fdId不同(维度表)
+[FIELD] CMS门店代码 | ds=c4d1069b | cdId=c9eb3a6fa1c5349309716a8a | 需映射→[]
+[PARAM] 开始日期Fila | dpId=cda8e199fbf60404d9b9dc16 | DATE | default={{{yesterday}}} | cdId=gf64978bdf68d43a2841936e
+[FIELD] 门店性质名称 | ds=c4d1069b | cdId=sea34b783444d4e9ea0b2d7f | 需映射→['门店性质']
+[FIELD] 销售渠道 | ds=ce7eecb6 | cdId=f0ff0e5effb084d5a8aa1c03 | 直接
+[FIELD] 重点项目名称 | ds=c4d1069b | cdId=w4366c1d3ede044c1b652801 | 需映射→['重点项目类型描述', '重点项目类型代码']
+[FIELD] GOLF店铺类型 | ds=ce7eecb6 | cdId=ucee8474b06674ceb906b5e1 | 直接
+[DS_INTERVAL] name=小时段 cdId=t5d98cb8b567344a8838599d keys=['defaultValue', 'display', 'filterType', 'selectorType', 'source']

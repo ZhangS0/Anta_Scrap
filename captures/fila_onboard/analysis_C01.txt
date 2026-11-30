@@ -1,0 +1,17 @@
+[MERGE_ZONE_ELEMENT] name=指标&维度 cdId=d44c83baa1c234a10ab2f409 keys=['group', 'selectorType']
+[FIELD] 业务区域名称 | ds=c4d1069b | cdId=idfa50396e2bf4b3b94bebd5 | 需映射→[]
+[FIELD] 门店性质名称 | ds=c4d1069b | cdId=kbe0945ee7e444789bf3dde7 | 需映射→['门店性质']
+[FIELD] 门店类型明细描述 | ds=c4d1069b | cdId=q4964ea6587ba4e60b8cb64f | 需映射→['门店类型明细']
+[PARAM] FILA_开始月 | dpId=da069321fafae4ea1af2cc8b | DATE | default={{{first day of last month}}} | cdId=ia5c1b422de15453897e63db
+[FIELD] CMS门店代码 | ds=c4d1069b | cdId=k34be6657f2ae4fbdac9ff5c | 需映射→[]
+[FIELD] 有效店标识 | ds=e815956c | cdId=e2b47e56dd9274dc5aad48ae | 直接
+[FIELD] 同店标识 | ds=e815956c | cdId=j0eaa95b9d30a427c92ca615 | 直接
+[FIELD] 经营区域名称 | ds=c4d1069b | cdId=n5ef7fcf1217241bcb05ef54 | 需映射→['经营类型']
+[FIELD] 经营类型描述 | ds=c4d1069b | cdId=v186b3f84e423451d8a3dfc6 | 需映射→['经营类型']
+[PARAM] FILA_结束月 | dpId=w9e4323b0d519498eb3cd0ef | DATE | default={{{first day of last month}}} | cdId=g0e0d36f287504ac099f22f1
+[FIELD] 渠道品牌名称 | ds=c4d1069b | cdId=n1717154d571d4ade8180b9b | 需映射→['渠道品牌']
+[FIELD] 集合店 | ds=c4d1069b | cdId=s33449c9c7021465fb15190f | 需映射→['集合店属性名称', '融合店标签']
+[FIELD] 门店名称 | ds=c4d1069b | cdId=w743dbb23f4644c04bf3b4f5 | 同名但fdId不同(维度表)
+[FIELD] 区域分公司名称 | ds=c4d1069b | cdId=d286553042046489fbae5262 | 需映射→['分公司名称', '分公司代码']
+[FIELD] 门店等级 | ds=w3ec688a | cdId=mcc669e7301094290b51cf2c | 直接
+[ZONE_ELEMENT] name=新建字段窗格 2024-09-16 10:31 cdId=ce336ef005c0849bb9296d9e keys=['defaultValue', 'options', 'selectorType', 'source']

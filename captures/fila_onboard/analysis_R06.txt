@@ -1,0 +1,33 @@
+[MERGE_ZONE_ELEMENT] name=维度和指标 cdId=f45bbaeefb56740c3a5c2d0b keys=['group', 'selectorType']
+[FIELD] 业务区域名称 | ds=c4d1069b | cdId=a473c7379cdf740e7b4702d0 | 需映射→['业务类型']
+[FIELD] 区域分公司名称 | ds=c4d1069b | cdId=m82c627291c334280afaacc9 | 需映射→['分公司名称', '分公司代码']
+[FIELD] 经营区域名称 | ds=c4d1069b | cdId=m088f4b5e0d644d5ca7fdfdd | 需映射→[]
+[FIELD] 节假日名称 | ds=f696e384 | cdId=r2227dfb2217347bfa524639 | 同名但fdId不同(维度表)
+[FIELD] 商场名称 | ds=c4d1069b | cdId=t5c72e7f65bcf461db4b2443 | 同名但fdId不同(维度表)
+[FIELD] CMS门店代码 | ds=c4d1069b | cdId=k1574ffb14a884b28af8930f | 需映射→[]
+[FIELD] 门店名称 | ds=c4d1069b | cdId=tf4e181066493448ba0cbced | 同名但fdId不同(维度表)
+[FIELD] 渠道品牌名称 | ds=c4d1069b | cdId=k748730e8b9f4488ab7a18bf | 需映射→['渠道品牌']
+[FIELD] 经营类型描述 | ds=c4d1069b | cdId=gd5b0ee0b26014158b8283bd | 同名但fdId不同(维度表)
+[FIELD] 门店类型明细描述 | ds=c4d1069b | cdId=b18cb0c0de8274d9db544dc9 | 需映射→['门店类别明细描述', '门店类型描述']
+[FIELD] 集合店 | ds=c4d1069b | cdId=ve608f89a29354fb7bc4e0dd | 需映射→['融合店标签']
+[FIELD] 大类名称 | ds=m391623b | cdId=i32cf2d216b8742f18a3539b | 需映射→['商品大类']
+[FIELD] 中类名称 | ds=m391623b | cdId=k01e33653c2b5447da355d74 | 需映射→['电商中类', '商品中类']
+[FIELD] 小类名称 | ds=m391623b | cdId=be496c90a73be4d419e1b898 | 需映射→['商品小类', '分析小类']
+[FIELD] 品牌名称 | ds=m391623b | cdId=t3d4d89e3bf6c47c4a0f7d99 | 需映射→['渠道品牌', '所属品牌']
+[FIELD] 系列名称 | ds=m391623b | cdId=sdd0c1a7ea70849ff8ef0f2a | 需映射→['系列']
+[FIELD] 产品子系列名称 | ds=m391623b | cdId=s59904ace8240428da651a73 | 需映射→['子系列', '系列']
+[FIELD] 配货季 | ds=m391623b | cdId=v4efc46b2dbd24f17bfe8530 | 同名但fdId不同(维度表)
+[FIELD] 鞋名 | ds=m391623b | cdId=i679e26cc9f56428f8da52a3 | 同名但fdId不同(维度表)
+[FIELD] 货号 | ds=m391623b | cdId=u4175096cb6904ff082df7fa | 同名但fdId不同(维度表)
+[PARAM] 起始小时 | dpId=s4d03508b087b49a8bb7ff1e | NUMBER | default=0 | cdId=d60953287d13c4adbb2a8e41
+[PARAM] 终止小时 | dpId=mfb0dc87547774569a6a0906 | NUMBER | default=24 | cdId=xc8608f61a7e743a79ee6f45
+[FIELD] 节假日日期 | ds=f696e384 | cdId=x5f6b7deceeb541f488df9af | 同名但fdId不同(维度表)
+[FIELD] 节假日日期 | ds=f696e384 | cdId=t3dbdcd322070456b82cc660 | 同名但fdId不同(维度表)
+[FIELD] 品牌大区 | ds=c4d1069b | cdId=sb890d63dc66445259ad849c | 同名但fdId不同(维度表)
+[FIELD] 业务区域名称 | ds=c4d1069b | cdId=p7199663ef6f24d529c29a12 | 需映射→['业务类型']
+[FIELD] 经营区域名称 | ds=c4d1069b | cdId=ffe2f180b89794859b6424e2 | 需映射→[]
+[FIELD] CMS门店代码 | ds=c4d1069b | cdId=f7bba773f199d41c2a32420f | 需映射→[]
+[FIELD] 门店名称 | ds=c4d1069b | cdId=qbd4d6c51576e44f6ba50e25 | 同名但fdId不同(维度表)
+[FIELD] 销售渠道描述 | ds=n99bc094 | cdId=j707cc829f39c43faa5f1d96 | 直接
+[FIELD] 概念品牌：GOLF | ds=n99bc094 | cdId=p39f5bac422f44a3d88b6661 | 直接
+[FIELD] 重点项目名称 | ds=c4d1069b | cdId=h522bdfdd88f54ca19f7ae38 | 需映射→['重点项目类型', '重点项目类型代码']

@@ -1,0 +1,1721 @@
+{
+ "C01": {
+  "业务区域名称": {
+   "cdId": "idfa50396e2bf4b3b94bebd5",
+   "count": 19,
+   "values": [
+    "FILA总部",
+    "FILA线上",
+    "东北",
+    "东南亚",
+    "两湖",
+    "华北",
+    "奥莱"
+   ]
+  },
+  "门店性质名称": {
+   "cdId": "kbe0945ee7e444789bf3dde7",
+   "count": 27,
+   "values": [
+    "LAZADA",
+    "SHOPEE",
+    "SHOPIFY",
+    "TIKTOK",
+    "ZALORA",
+    "京东"
+   ]
+  },
+  "门店类型明细描述": {
+   "cdId": "q4964ea6587ba4e60b8cb64f",
+   "count": 24,
+   "values": [
+    "京东",
+    "代销店",
+    "其他",
+    "内购店",
+    "唯品会",
+    "团购店"
+   ]
+  },
+  "CMS门店代码": {
+   "cdId": "k34be6657f2ae4fbdac9ff5c",
+   "count": 1000,
+   "values": [
+    "1001",
+    "1002",
+    "1003",
+    "1004",
+    "1005",
+    "1006",
+    "1008",
+    "1010"
+   ]
+  },
+  "有效店标识": {
+   "cdId": "e2b47e56dd9274dc5aad48ae",
+   "count": 0,
+   "values": []
+  },
+  "同店标识": {
+   "cdId": "j0eaa95b9d30a427c92ca615",
+   "count": 0,
+   "values": []
+  },
+  "经营区域名称": {
+   "cdId": "n5ef7fcf1217241bcb05ef54",
+   "count": 93,
+   "values": [
+    "982创动空间",
+    "FILA Singapore",
+    "FILA电商",
+    "上海",
+    "东北抖音",
+    "两湖抖音"
+   ]
+  },
+  "经营类型描述": {
+   "cdId": "v186b3f84e423451d8a3dfc6",
+   "count": 4,
+   "values": [
+    "加盟店",
+    "寄售店",
+    "自营店"
+   ]
+  },
+  "渠道品牌名称": {
+   "cdId": "n1717154d571d4ade8180b9b",
+   "count": 6,
+   "values": [
+    "COMPANY",
+    "FILA",
+    "FILA ATHLETICS",
+    "FILA FUSION",
+    "FILA KIDS",
+    "WAREHOUSE"
+   ]
+  },
+  "集合店": {
+   "cdId": "s33449c9c7021465fb15190f",
+   "count": 5,
+   "values": [
+    "多品店",
+    "独立店",
+    "集合店"
+   ]
+  },
+  "门店名称": {
+   "cdId": "w743dbb23f4644c04bf3b4f5",
+   "count": 1000,
+   "values": [
+    " ",
+    " ANTA SPORTS INTERNATIONAL PTE. LTD.",
+    " KPMG 有限公司",
+    " R3RE 广西工服店（儿童） ",
+    " R3RM贵阳工服店（潮牌） ",
+    " R3RN 昆明工服店（潮牌） ",
+    " 乌鲁木齐美美2购物中心FILA店",
+    " 唐山市东安悦购商城有限责任公司"
+   ]
+  },
+  "区域分公司名称": {
+   "cdId": "d286553042046489fbae5262",
+   "count": 38,
+   "values": [
+    "FILA电商",
+    "上海分公司",
+    "东北分公司",
+    "两湖分公司",
+    "京东系",
+    "内蒙古分公司"
+   ]
+  },
+  "门店等级": {
+   "cdId": "mcc669e7301094290b51cf2c",
+   "count": 13,
+   "values": [
+    "主力店C1",
+    "主力店C2",
+    "品牌中心店S",
+    "基础店D1",
+    "基础店D2",
+    "形象店A1",
+    "形象店A2"
+   ]
+  }
+ },
+ "M01": {
+  "业务区域名称": {
+   "cdId": "nb883468335db48759e32c5a",
+   "count": 19,
+   "values": [
+    "FILA总部",
+    "FILA线上",
+    "东北",
+    "东南亚",
+    "两湖",
+    "华北",
+    "奥莱"
+   ]
+  },
+  "区域分公司名称": {
+   "cdId": "i503b527159b649219fb4be2",
+   "count": 38,
+   "values": [
+    "FILA电商",
+    "上海分公司",
+    "东北分公司",
+    "两湖分公司",
+    "京东系",
+    "内蒙古分公司"
+   ]
+  },
+  "经营区域名称": {
+   "cdId": "n7ad6cf64eb4848eab3bdf40",
+   "count": 93,
+   "values": [
+    "982创动空间",
+    "FILA Singapore",
+    "FILA电商",
+    "上海",
+    "东北抖音",
+    "两湖抖音"
+   ]
+  },
+  "CMS门店代码": {
+   "cdId": "t2b95adde40374171a3f234d",
+   "count": 1000,
+   "values": [
+    "1001",
+    "1002",
+    "1003",
+    "1004",
+    "1005",
+    "1006",
+    "1008",
+    "1010"
+   ]
+  },
+  "门店名称": {
+   "cdId": "gb68c57c90b994329af6741e",
+   "count": 1000,
+   "values": [
+    " ",
+    " ANTA SPORTS INTERNATIONAL PTE. LTD.",
+    " KPMG 有限公司",
+    " R3RE 广西工服店（儿童） ",
+    " R3RM贵阳工服店（潮牌） ",
+    " R3RN 昆明工服店（潮牌） ",
+    " 乌鲁木齐美美2购物中心FILA店",
+    " 唐山市东安悦购商城有限责任公司"
+   ]
+  },
+  "门店类型明细描述": {
+   "cdId": "r3c120e63de5f4914b77840d",
+   "count": 24,
+   "values": [
+    "京东",
+    "代销店",
+    "其他",
+    "内购店",
+    "唯品会",
+    "团购店"
+   ]
+  },
+  "渠道品牌名称": {
+   "cdId": "g708a3774a0b64380a8a324b",
+   "count": 6,
+   "values": [
+    "COMPANY",
+    "FILA",
+    "FILA ATHLETICS",
+    "FILA FUSION",
+    "FILA KIDS",
+    "WAREHOUSE"
+   ]
+  },
+  "门店性质名称": {
+   "cdId": "s5b6a9a15601a40b0be29d45",
+   "count": 27,
+   "values": [
+    "LAZADA",
+    "SHOPEE",
+    "SHOPIFY",
+    "TIKTOK",
+    "ZALORA",
+    "京东"
+   ]
+  },
+  "店仓标识": {
+   "cdId": "j839fb013246d4f4991bba31",
+   "count": 2,
+   "values": [
+    "仓",
+    "店"
+   ]
+  },
+  "大类名称": {
+   "cdId": "b9f77e42146344d5b90b64f0",
+   "count": 7,
+   "values": [
+    "其它",
+    "广宣用品",
+    "服装",
+    "虚拟",
+    "装备",
+    "配件",
+    "鞋类"
+   ]
+  },
+  "中类名称": {
+   "cdId": "wc4af72b78a0a488d94156c2",
+   "count": 122,
+   "values": [
+    "DIY配饰",
+    "下装类",
+    "专业运动",
+    "休闲鞋",
+    "伞类",
+    "促销品"
+   ]
+  },
+  "系列名称": {
+   "cdId": "fa14b07bb7f0c4dab97b46ef",
+   "count": 54,
+   "values": [
+    "ANNA SUI",
+    "ATHLETICS",
+    "BASKETBALL HERITAGE",
+    "COLLEZIONI",
+    "CROSS OVER",
+    "CROSS TRAINING"
+   ]
+  },
+  "产品子系列名称": {
+   "cdId": "dc05af6912096474eba064ec",
+   "count": 237,
+   "values": [
+    "A.P.",
+    "AAD",
+    "AAPE",
+    "ALFA",
+    "ANNA SUI",
+    "AQUA"
+   ]
+  },
+  "配货季": {
+   "cdId": "pf20096fbbf3a42478d187f6",
+   "count": 77,
+   "values": [
+    "2012Q1",
+    "2012Q2",
+    "2012Q3",
+    "2012Q4",
+    "2013Q1",
+    "2013Q2",
+    "2013Q3"
+   ]
+  },
+  "性别描": {
+   "cdId": "eca4dca80a84840e6a79be97",
+   "count": 5,
+   "values": [
+    "中性",
+    "女",
+    "男"
+   ]
+  },
+  "货号": {
+   "cdId": "fc430b48aecdd4addb101c3f",
+   "count": 1000,
+   "values": [
+    "1010961.1FG",
+    "1010969.14M",
+    "1010970.14L",
+    "172RT22B-WT",
+    "1JKS-5435-BK",
+    "1JKS-5446-BK",
+    "1JKS-5446-OV",
+    "1JKT-5413-NV"
+   ]
+  },
+  "币种": {
+   "cdId": "e7d379843e1eb4dfa8e11453",
+   "count": 3,
+   "values": [
+    "CNY",
+    "HKD",
+    "SGD"
+   ]
+  },
+  "经营类型描述": {
+   "cdId": "n6fe41b1ffd30477490abad0",
+   "count": 4,
+   "values": [
+    "加盟店",
+    "寄售店",
+    "自营店"
+   ]
+  },
+  "小类名称": {
+   "cdId": "ja3f6a5272f1446c1a94f861",
+   "count": 589,
+   "values": [
+    "Airpod pro case",
+    "BOX SET",
+    "BRUNO portable mini Fan",
+    "Beach Racket",
+    "Bottle Set",
+    "COLLAR Poster"
+   ]
+  },
+  "品牌名称": {
+   "cdId": "geed807e505114747bf25a84",
+   "count": 4,
+   "values": [
+    "斐乐专业运动",
+    "斐乐儿童",
+    "斐乐大货",
+    "斐乐潮牌"
+   ]
+  },
+  "订单类型描述": {
+   "cdId": "t935aa73331ec4dfda1ddb5a",
+   "count": 13,
+   "values": [
+    "期货订单",
+    "期货补单",
+    "奥莱翻单",
+    "电商专供",
+    "差异化",
+    "海外回购",
+    "赠品",
+    "赞助"
+   ]
+  },
+  "鞋名": {
+   "cdId": "t6cfe9bde1a7d483d9f680ad",
+   "count": 1000,
+   "values": [
+    "0",
+    "1",
+    "1490 NEW",
+    "1911",
+    "1911 BTH",
+    "1911 DX",
+    "1911 GOLFER"
+   ]
+  },
+  "开发模式": {
+   "cdId": "l808a9c6f01e646939d351dc",
+   "count": 8,
+   "values": [
+    "奥莱C品",
+    "期货开发-全新款",
+    "海外回购",
+    "配货会后-全新款",
+    "配货会后-改款",
+    "配货会后-翻单复刻",
+    "配货会后-翻单复刻加色"
+   ]
+  },
+  "旧物料号/原货号": {
+   "cdId": "w3ef3a51386b54c899dc42bd",
+   "count": 1000,
+   "values": [
+    "14G提花",
+    "1RM01559D-SD",
+    "1SM00556D-BK",
+    "1SM00556D-IN",
+    "1SM00556D-OW",
+    "1SM00559-OW"
+   ]
+  }
+ },
+ "M04": {
+  "经营区域名称": {
+   "cdId": "r920aa7d52cc648a8b1a7876",
+   "count": 93,
+   "values": [
+    "982创动空间",
+    "FILA Singapore",
+    "FILA电商",
+    "上海",
+    "东北抖音",
+    "两湖抖音"
+   ]
+  },
+  "经营类型描述": {
+   "cdId": "n021652c970a6490ab3cb734",
+   "count": 4,
+   "values": [
+    "加盟店",
+    "寄售店",
+    "自营店"
+   ]
+  },
+  "门店性质名称": {
+   "cdId": "x6d4ba96d0a854c9d92c3597",
+   "count": 27,
+   "values": [
+    "LAZADA",
+    "SHOPEE",
+    "SHOPIFY",
+    "TIKTOK",
+    "ZALORA",
+    "京东"
+   ]
+  },
+  "区域分公司名称": {
+   "cdId": "lb5cba1275f1e42c68516c2d",
+   "count": 38,
+   "values": [
+    "FILA电商",
+    "上海分公司",
+    "东北分公司",
+    "两湖分公司",
+    "京东系",
+    "内蒙古分公司"
+   ]
+  },
+  "大类名称": {
+   "cdId": "wce4a179c65b848ccbb75247",
+   "count": 7,
+   "values": [
+    "其它",
+    "广宣用品",
+    "服装",
+    "虚拟",
+    "装备",
+    "配件",
+    "鞋类"
+   ]
+  },
+  "门店代码": {
+   "cdId": "ldddba219c46c4ba482341ad",
+   "count": 1000,
+   "values": [
+    "1001",
+    "1002",
+    "1003",
+    "1004",
+    "1005",
+    "1006",
+    "1007",
+    "1008"
+   ]
+  },
+  "鞋名": {
+   "cdId": "q6f11fe8ff4b2494791a419f",
+   "count": 1000,
+   "values": [
+    "0",
+    "1",
+    "1490 NEW",
+    "1911",
+    "1911 BTH",
+    "1911 DX",
+    "1911 GOLFER"
+   ]
+  },
+  "货号": {
+   "cdId": "xea05a7c7b60b419d84a707a",
+   "count": 1000,
+   "values": [
+    "1010961.1FG",
+    "1010969.14M",
+    "1010970.14L",
+    "172RT22B-WT",
+    "1JKS-5435-BK",
+    "1JKS-5446-BK",
+    "1JKS-5446-OV",
+    "1JKT-5413-NV"
+   ]
+  },
+  "品牌名称": {
+   "cdId": "q9ac060b652bd482fa44c7b9",
+   "count": 4,
+   "values": [
+    "斐乐专业运动",
+    "斐乐儿童",
+    "斐乐大货",
+    "斐乐潮牌"
+   ]
+  },
+  "店仓标识": {
+   "cdId": "o38df18ddd4264e378d8900c",
+   "count": 3,
+   "values": [
+    "仓",
+    "公司",
+    "店"
+   ]
+  },
+  "渠道品牌名称": {
+   "cdId": "t55e0fdb3d1ac4af6ac8c3a8",
+   "count": 6,
+   "values": [
+    "COMPANY",
+    "FILA",
+    "FILA ATHLETICS",
+    "FILA FUSION",
+    "FILA KIDS",
+    "WAREHOUSE"
+   ]
+  },
+  "上市批次": {
+   "cdId": "hb0f9ecfda37e4c1f8473169",
+   "count": 418,
+   "values": [
+    "0",
+    "00-20-19",
+    "00-20-20",
+    "03-96-80",
+    "04-28-88",
+    "04-28-94",
+    "10A"
+   ]
+  },
+  "业务区域名称": {
+   "cdId": "l2e0b938779974c2b92694b7",
+   "count": 19,
+   "values": [
+    "FILA总部",
+    "FILA线上",
+    "东北",
+    "东南亚",
+    "两湖",
+    "华北",
+    "奥莱"
+   ]
+  },
+  "小类名称": {
+   "cdId": "b45a4f296e8094d9d902ecf6",
+   "count": 589,
+   "values": [
+    "Airpod pro case",
+    "BOX SET",
+    "BRUNO portable mini Fan",
+    "Beach Racket",
+    "Bottle Set",
+    "COLLAR Poster"
+   ]
+  },
+  "门店类型描述": {
+   "cdId": "a0fe914ec5ffe45c7afe960c",
+   "count": 6,
+   "values": [
+    "折扣",
+    "正价",
+    "特卖",
+    "线上批发",
+    "虚拟/临时/其他"
+   ]
+  },
+  "产品子系列名称": {
+   "cdId": "ie9422b049b284388b02a6a4",
+   "count": 237,
+   "values": [
+    "A.P.",
+    "AAD",
+    "AAPE",
+    "ALFA",
+    "ANNA SUI",
+    "AQUA"
+   ]
+  },
+  "系列名称": {
+   "cdId": "wd3589b2129f74464a8bc7b0",
+   "count": 54,
+   "values": [
+    "ANNA SUI",
+    "ATHLETICS",
+    "BASKETBALL HERITAGE",
+    "COLLEZIONI",
+    "CROSS OVER",
+    "CROSS TRAINING"
+   ]
+  },
+  "门店类型明细描述": {
+   "cdId": "ccdc35826dd2e439da779b94",
+   "count": 24,
+   "values": [
+    "京东",
+    "代销店",
+    "其他",
+    "内购店",
+    "唯品会",
+    "团购店"
+   ]
+  },
+  "性别描": {
+   "cdId": "jf37439cd52974a339005477",
+   "count": 5,
+   "values": [
+    "中性",
+    "女",
+    "男"
+   ]
+  },
+  "中类名称": {
+   "cdId": "g5222c7dba8d14b25acf3052",
+   "count": 122,
+   "values": [
+    "DIY配饰",
+    "下装类",
+    "专业运动",
+    "休闲鞋",
+    "伞类",
+    "促销品"
+   ]
+  },
+  "门店名称": {
+   "cdId": "s79d904e5424c4546a2bc4d7",
+   "count": 1000,
+   "values": [
+    " ",
+    " ANTA SPORTS INTERNATIONAL PTE. LTD.",
+    " KPMG 有限公司",
+    " R3RE 广西工服店（儿童） ",
+    " R3RM贵阳工服店（潮牌） ",
+    " R3RN 昆明工服店（潮牌） ",
+    " 乌鲁木齐美美2购物中心FILA店",
+    " 唐山市东安悦购商城有限责任公司"
+   ]
+  },
+  "配货季": {
+   "cdId": "c83a3b88e7f734b4eb7f6736",
+   "count": 77,
+   "values": [
+    "20虚拟",
+    "2027Q5",
+    "2027Q4",
+    "2027Q3",
+    "2027Q2",
+    "2027Q1",
+    "2026Q5",
+    "2026Q4"
+   ]
+  },
+  "概念品牌：GOLF": {
+   "cdId": "j263c38462293466f9c4d982",
+   "count": 6,
+   "values": [
+    "FILA CORE",
+    "FILA FUSION",
+    "FILA KIDS",
+    "GOLF",
+    "TENNIS"
+   ]
+  },
+  "大系列：生活、专业、跨界、非跨界": {
+   "cdId": "k2abc982e26254f1ab08baa7",
+   "count": 5,
+   "values": [
+    "专业",
+    "生活",
+    "跨界",
+    "非跨界"
+   ]
+  }
+ },
+ "M05": {
+  "配货季": {
+   "cdId": "a246f65faa2c34800ac3ddfd",
+   "count": 77,
+   "values": [
+    "20虚拟",
+    "2027Q5",
+    "2027Q4",
+    "2027Q3",
+    "2027Q2",
+    "2027Q1",
+    "2026Q5",
+    "2026Q4"
+   ]
+  },
+  "业务区域名称": {
+   "cdId": "le995b5ea34c446efb7704b1",
+   "count": 18,
+   "values": [
+    "FILA总部",
+    "FILA线上",
+    "东北",
+    "东南亚",
+    "两湖",
+    "华北",
+    "奥莱",
+    "广东"
+   ]
+  },
+  "区域分公司名称": {
+   "cdId": "m43e8bcd964d34fd2b671373",
+   "count": 38,
+   "values": [
+    "FILA电商",
+    "上海分公司",
+    "东北分公司",
+    "两湖分公司",
+    "京东系",
+    "内蒙古分公司"
+   ]
+  },
+  "经营区域名称": {
+   "cdId": "mbb310453ca744101bdfcca5",
+   "count": 93,
+   "values": [
+    "982创动空间",
+    "FILA Singapore",
+    "FILA电商",
+    "上海",
+    "东北抖音",
+    "两湖抖音"
+   ]
+  },
+  "门店代码": {
+   "cdId": "f025cc60d1ffd4b45b453ad5",
+   "count": 1000,
+   "values": [
+    "1",
+    "1000",
+    "100000",
+    "100001",
+    "100003",
+    "100005",
+    "100006",
+    "100007"
+   ]
+  },
+  "门店名称": {
+   "cdId": "q63a8654671f94e48b474f6e",
+   "count": 1000,
+   "values": [
+    " ",
+    " ANTA SPORTS INTERNATIONAL PTE. LTD.",
+    " KPMG 有限公司",
+    " R3RE 广西工服店（儿童） ",
+    " R3RM贵阳工服店（潮牌） ",
+    " R3RN 昆明工服店（潮牌） ",
+    " 乌鲁木齐美美2购物中心FILA店",
+    " 唐山市东安悦购商城有限责任公司"
+   ]
+  },
+  "门店性质名称": {
+   "cdId": "j9f592dccf4d84f6698142ca",
+   "count": 27,
+   "values": [
+    "LAZADA",
+    "SHOPEE",
+    "SHOPIFY",
+    "TIKTOK",
+    "ZALORA",
+    "京东"
+   ]
+  },
+  "品牌大区": {
+   "cdId": "f9ca4c739bee84d899dc68f1",
+   "count": 4,
+   "values": [
+    "海外",
+    "线上",
+    "线下"
+   ]
+  },
+  "渠道品牌名称": {
+   "cdId": "q8488b957f71642e5baa841b",
+   "count": 6,
+   "values": [
+    "COMPANY",
+    "FILA",
+    "FILA ATHLETICS",
+    "FILA FUSION",
+    "FILA KIDS",
+    "WAREHOUSE"
+   ]
+  },
+  "经营类型描述": {
+   "cdId": "oe2ada7c9929e4b6c84c6942",
+   "count": 4,
+   "values": [
+    "加盟店",
+    "寄售店",
+    "自营店"
+   ]
+  },
+  "门店类型明细描述": {
+   "cdId": "tad67307f09734ab1bb505c3",
+   "count": 24,
+   "values": [
+    "京东",
+    "代销店",
+    "其他",
+    "内购店",
+    "唯品会",
+    "团购店"
+   ]
+  },
+  "店仓标识": {
+   "cdId": "tfc070a7e15e84f448c0749f",
+   "count": 3,
+   "values": [
+    "仓",
+    "公司",
+    "店"
+   ]
+  },
+  "大类名称": {
+   "cdId": "ad432573340ff4696b4836c3",
+   "count": 7,
+   "values": [
+    "其它",
+    "广宣用品",
+    "服装",
+    "虚拟",
+    "装备",
+    "配件",
+    "鞋类"
+   ]
+  },
+  "中类名称": {
+   "cdId": "j7c7aca2115304a0cb672aab",
+   "count": 122,
+   "values": [
+    "DIY配饰",
+    "下装类",
+    "专业运动",
+    "休闲鞋",
+    "伞类",
+    "促销品"
+   ]
+  },
+  "小类名称": {
+   "cdId": "g31facc0cbdbb4cbb81a42d6",
+   "count": 589,
+   "values": [
+    "Airpod pro case",
+    "BOX SET",
+    "BRUNO portable mini Fan",
+    "Beach Racket",
+    "Bottle Set",
+    "COLLAR Poster"
+   ]
+  },
+  "品牌名称": {
+   "cdId": "he9d155e1aa064e398db8710",
+   "count": 4,
+   "values": [
+    "斐乐专业运动",
+    "斐乐儿童",
+    "斐乐大货",
+    "斐乐潮牌"
+   ]
+  },
+  "系列名称": {
+   "cdId": "q2e21e1353f4946e0b96e429",
+   "count": 54,
+   "values": [
+    "ANNA SUI",
+    "ATHLETICS",
+    "BASKETBALL HERITAGE",
+    "COLLEZIONI",
+    "CROSS OVER",
+    "CROSS TRAINING"
+   ]
+  },
+  "产品子系列名称": {
+   "cdId": "n0e0653ef70694f1c9487ede",
+   "count": 237,
+   "values": [
+    "A.P.",
+    "AAD",
+    "AAPE",
+    "ALFA",
+    "ANNA SUI",
+    "AQUA"
+   ]
+  },
+  "货号": {
+   "cdId": "eb55ba80229f145738256ac6",
+   "count": 1000,
+   "values": [
+    "1010961.1FG",
+    "1010969.14M",
+    "1010970.14L",
+    "172RT22B-WT",
+    "1JKS-5435-BK",
+    "1JKS-5446-BK",
+    "1JKS-5446-OV",
+    "1JKT-5413-NV"
+   ]
+  },
+  "鞋名": {
+   "cdId": "gc4c79d7977fc451b88b62b8",
+   "count": 1000,
+   "values": [
+    "0",
+    "1",
+    "1490 NEW",
+    "1911",
+    "1911 BTH",
+    "1911 DX",
+    "1911 GOLFER"
+   ]
+  },
+  "订单类型描述": {
+   "cdId": "d51ff21e3de2446689ebc969",
+   "count": 13,
+   "values": [
+    "奥莱专供",
+    "奥莱翻单",
+    "工服",
+    "差异化",
+    "抖音专供",
+    "期货补单",
+    "期货订单"
+   ]
+  },
+  "概念品牌：GOLF": {
+   "cdId": "a4c10340a112e44b788bb29b",
+   "count": 6,
+   "values": [
+    "FILA CORE",
+    "FILA FUSION",
+    "FILA KIDS",
+    "GOLF",
+    "TENNIS"
+   ]
+  },
+  "主题代码": {
+   "cdId": "q39b46701d1304b39ace91ca",
+   "count": 1000,
+   "values": [
+    "#66温泉小镇",
+    "0",
+    "01_2026滑浪風帆iQFOiL Asian Championships 赞助",
+    "07_2026 Fencing World Championships Uniform",
+    "08_2026 全民運動日POLO",
+    "115周年"
+   ]
+  },
+  "期末日期(显示)": {
+   "cdId": "ffbc8c67f2aa748eb9741cc0",
+   "count": 59,
+   "values": [
+    "2026-11-29",
+    "2026-10-31",
+    "2026-09-30",
+    "2026-08-31",
+    "2026-07-31",
+    "2026-06-30",
+    "2026-05-31",
+    "2026-04-30"
+   ]
+  }
+ },
+ "R03": {
+  "集合店": {
+   "cdId": "k2aeaef4d720a4e969b7e2bc",
+   "count": 5,
+   "values": [
+    "多品店",
+    "独立店",
+    "集合店"
+   ]
+  },
+  "区域分公司名称": {
+   "cdId": "xbe513f7ff83344c0a497f42",
+   "count": 38,
+   "values": [
+    "FILA电商",
+    "上海分公司",
+    "东北分公司",
+    "两湖分公司",
+    "京东系",
+    "内蒙古分公司"
+   ]
+  },
+  "渠道品牌名称": {
+   "cdId": "k1dbda770866340cb9f6a8b6",
+   "count": 6,
+   "values": [
+    "FILA",
+    "FILA FUSION",
+    "FILA KIDS",
+    "FILA ATHLETICS",
+    "COMPANY",
+    "WAREHOUSE"
+   ]
+  },
+  "业务区域名称": {
+   "cdId": "paf1bc024bddc4f16bc1610f",
+   "count": 19,
+   "values": [
+    "FILA总部",
+    "FILA线上",
+    "东北",
+    "东南亚",
+    "两湖",
+    "华北",
+    "奥莱"
+   ]
+  },
+  "门店类型明细描述": {
+   "cdId": "q05b1116db0b84e1aa43fa6a",
+   "count": 24,
+   "values": [
+    "京东",
+    "代销店",
+    "其他",
+    "内购店",
+    "唯品会",
+    "团购店"
+   ]
+  },
+  "门店类型描述": {
+   "cdId": "lc1954f0f1c5a4420ae53350",
+   "count": 6,
+   "values": [
+    "折扣",
+    "正价",
+    "特卖",
+    "线上批发",
+    "虚拟/临时/其他"
+   ]
+  },
+  "经营区域名称": {
+   "cdId": "h4a946e47f8a34179a92bbb8",
+   "count": 93,
+   "values": [
+    "982创动空间",
+    "FILA Singapore",
+    "FILA电商",
+    "上海",
+    "东北抖音",
+    "两湖抖音"
+   ]
+  },
+  "经营类型描述": {
+   "cdId": "l72e04413b7e849ad80cd217",
+   "count": 4,
+   "values": [
+    "加盟店",
+    "寄售店",
+    "自营店"
+   ]
+  },
+  "门店名称": {
+   "cdId": "t68b10c9b7b094069b21ad27",
+   "count": 1000,
+   "values": [
+    " 乌鲁木齐美美2购物中心FILA店",
+    " 广西内购店（儿童）",
+    " 广西内购店（大货）",
+    " 广西内购店（潮牌）",
+    " 昆明内购店（儿童）",
+    " 昆明内购店（大货）",
+    " 昆明内购店（潮牌）",
+    " 贵阳内购店(儿童）"
+   ]
+  },
+  "商场名称": {
+   "cdId": "wadea9da8065442bfbf2287e",
+   "count": 1000,
+   "values": [
+    "BHG Mall北京华联亦庄购物中心(荣华中路店)",
+    "SM新生活广场",
+    "cdf三亚国际免税城",
+    "sport100体育用品店(周浦万达广场店)  ",
+    "万宁首创奥特莱斯",
+    "万德隆时代购物广场(镇平店)",
+    "万泰汇购物中心"
+   ]
+  },
+  "CMS门店代码": {
+   "cdId": "c9eb3a6fa1c5349309716a8a",
+   "count": 1000,
+   "values": [
+    "2001",
+    "2002",
+    "2003",
+    "2004",
+    "2005",
+    "2006",
+    "2007",
+    "2008"
+   ]
+  },
+  "门店性质名称": {
+   "cdId": "sea34b783444d4e9ea0b2d7f",
+   "count": 27,
+   "values": [
+    "LAZADA",
+    "SHOPEE",
+    "SHOPIFY",
+    "TIKTOK",
+    "ZALORA",
+    "京东"
+   ]
+  },
+  "销售渠道": {
+   "cdId": "f0ff0e5effb084d5a8aa1c03",
+   "count": 11,
+   "values": [
+    "区域官网销售",
+    "唯品会",
+    "喵街",
+    "小红书",
+    "抖音直播",
+    "直营"
+   ]
+  },
+  "重点项目名称": {
+   "cdId": "w4366c1d3ede044c1b652801",
+   "count": 5,
+   "values": [
+    "特",
+    "非",
+    "顶",
+    "高"
+   ]
+  },
+  "GOLF店铺类型": {
+   "cdId": "ucee8474b06674ceb906b5e1",
+   "count": 5,
+   "values": [
+    "GOLF大货店",
+    "GOLF寄售店",
+    "GOLF店中店",
+    "GOLF独立店"
+   ]
+  }
+ },
+ "R04": {
+  "渠道品牌名称": {
+   "cdId": "e66c8f5b8a0374e778886e8c",
+   "count": 4,
+   "values": [
+    "FILA",
+    "FILA ATHLETICS",
+    "FILA FUSION",
+    "FILA KIDS"
+   ]
+  },
+  "经营类型描述": {
+   "cdId": "u6811bd73202248b597d9bee",
+   "count": 4,
+   "values": [
+    "加盟店",
+    "寄售店",
+    "自营店"
+   ]
+  },
+  "系列名称": {
+   "cdId": "k504e032a62f94f138ffb2c3",
+   "count": 54,
+   "values": [
+    "ANNA SUI",
+    "ATHLETICS",
+    "BASKETBALL HERITAGE",
+    "COLLEZIONI",
+    "CROSS OVER",
+    "CROSS TRAINING"
+   ]
+  },
+  "产品子系列名称": {
+   "cdId": "d4924163070c24cf1856aef5",
+   "count": 237,
+   "values": [
+    "A.P.",
+    "AAD",
+    "AAPE",
+    "ALFA",
+    "ANNA SUI",
+    "AQUA"
+   ]
+  },
+  "货号": {
+   "cdId": "mcd7e2e270d1842a4b34b380",
+   "count": 1000,
+   "values": [
+    "1010961.1FG",
+    "1010969.14M",
+    "1010970.14L",
+    "172RT22B-WT",
+    "1JKS-5435-BK",
+    "1JKS-5446-BK",
+    "1JKS-5446-OV",
+    "1JKT-5413-NV"
+   ]
+  },
+  "配货季": {
+   "cdId": "n76717e250ed442f899edbe7",
+   "count": 77,
+   "values": [
+    "20虚拟",
+    "2027Q5",
+    "2027Q4",
+    "2027Q3",
+    "2027Q2",
+    "2027Q1",
+    "2026Q5",
+    "2026Q4"
+   ]
+  },
+  "集合店": {
+   "cdId": "f4430625d96954af19735ba5",
+   "count": 5,
+   "values": [
+    "多品店",
+    "独立店",
+    "集合店"
+   ]
+  },
+  "经营区域名称": {
+   "cdId": "p871ae4eb2a5141d5a86b6d3",
+   "count": 93,
+   "values": [
+    "982创动空间",
+    "FILA Singapore",
+    "FILA电商",
+    "上海",
+    "东北抖音",
+    "两湖抖音"
+   ]
+  },
+  "小类名称": {
+   "cdId": "a5c1168b201cd4037adbda4b",
+   "count": 589,
+   "values": [
+    "Airpod pro case",
+    "BOX SET",
+    "BRUNO portable mini Fan",
+    "Beach Racket",
+    "Bottle Set",
+    "COLLAR Poster"
+   ]
+  },
+  "门店类型明细描述": {
+   "cdId": "a604f59cbf9dd410ca23e267",
+   "count": 24,
+   "values": [
+    "京东",
+    "代销店",
+    "其他",
+    "内购店",
+    "唯品会",
+    "团购店"
+   ]
+  },
+  "门店代码": {
+   "cdId": "jd897297a1af942b89d86539",
+   "count": 1000,
+   "values": [
+    "2001",
+    "2002",
+    "2003",
+    "2004",
+    "2005",
+    "2006",
+    "2007",
+    "2008"
+   ]
+  },
+  "中类名称": {
+   "cdId": "w360c7d799c9447c9bf0f525",
+   "count": 122,
+   "values": [
+    "DIY配饰",
+    "下装类",
+    "专业运动",
+    "休闲鞋",
+    "伞类",
+    "促销品"
+   ]
+  },
+  "销售渠道": {
+   "cdId": "r303b4a93f78b43359f22a8b",
+   "count": 11,
+   "values": [
+    "美团闪购",
+    "线下门店",
+    "线上内购",
+    "直营",
+    "抖音直播",
+    "小红书",
+    "喵街",
+    "唯品会"
+   ]
+  },
+  "门店性质名称": {
+   "cdId": "w4d179e07dd484a0985f4928",
+   "count": 27,
+   "values": [
+    "LAZADA",
+    "SHOPEE",
+    "SHOPIFY",
+    "TIKTOK",
+    "ZALORA",
+    "京东"
+   ]
+  },
+  "业务类型": {
+   "cdId": "s3aa3cd1ac4374bb2ac7dee7",
+   "count": 13,
+   "values": [
+    "其它",
+    "复刻",
+    "奥莱翻单",
+    "工服",
+    "差异化",
+    "期货"
+   ]
+  },
+  "币种": {
+   "cdId": "q2c063d5000254fe8a36fb56",
+   "count": 3,
+   "values": [
+    "CNY",
+    "HKD",
+    "SGD"
+   ]
+  },
+  "款号": {
+   "cdId": "lfb3fe032b96f4856b43606d",
+   "count": 1000,
+   "values": [
+    "172RT22B-WT",
+    "1JKS-5435-BK",
+    "1JKS-5446-BK",
+    "1JKS-5446-OV",
+    "1JKT-5413-NV",
+    "1JKT-5414-NV"
+   ]
+  },
+  "性别描": {
+   "cdId": "x02d781de65ec4143b966168",
+   "count": 5,
+   "values": [
+    "中性",
+    "女",
+    "男"
+   ]
+  },
+  "品牌名称": {
+   "cdId": "d1dae362d1ec84d508a3de97",
+   "count": 4,
+   "values": [
+    "斐乐专业运动",
+    "斐乐儿童",
+    "斐乐大货",
+    "斐乐潮牌"
+   ]
+  },
+  "门店名称": {
+   "cdId": "c35410fa405314aee9398846",
+   "count": 1000,
+   "values": [
+    " 乌鲁木齐美美2购物中心FILA店",
+    " 广西内购店（儿童）",
+    " 广西内购店（大货）",
+    " 广西内购店（潮牌）",
+    " 昆明内购店（儿童）",
+    " 昆明内购店（大货）",
+    " 昆明内购店（潮牌）",
+    " 贵阳内购店(儿童）"
+   ]
+  },
+  "业务区域名称": {
+   "cdId": "o54d4c1d4f8cc4095aaa7bfa",
+   "count": 19,
+   "values": [
+    "FILA总部",
+    "FILA线上",
+    "东北",
+    "东南亚",
+    "两湖",
+    "华北",
+    "奥莱"
+   ]
+  },
+  "商场名称": {
+   "cdId": "a0a600fde33e94c90a020dbe",
+   "count": 1000,
+   "values": [
+    "BHG Mall北京华联亦庄购物中心(荣华中路店)",
+    "SM新生活广场",
+    "cdf三亚国际免税城",
+    "sport100体育用品店(周浦万达广场店)  ",
+    "万宁首创奥特莱斯",
+    "万德隆时代购物广场(镇平店)",
+    "万泰汇购物中心"
+   ]
+  },
+  "大类名称": {
+   "cdId": "ea3534674b9d945fe9820bc7",
+   "count": 4,
+   "values": [
+    "服装",
+    "装备",
+    "配件",
+    "鞋类"
+   ]
+  },
+  "门店类型描述": {
+   "cdId": "o60c1e090790648248af2b61",
+   "count": 6,
+   "values": [
+    "折扣",
+    "正价",
+    "特卖",
+    "线上批发",
+    "虚拟/临时/其他"
+   ]
+  },
+  "区域分公司名称": {
+   "cdId": "tefc0826c25f847aa86690f7",
+   "count": 38,
+   "values": [
+    "FILA电商",
+    "上海分公司",
+    "东北分公司",
+    "两湖分公司",
+    "京东系",
+    "内蒙古分公司"
+   ]
+  },
+  "鞋名": {
+   "cdId": "a37b4e439a41b467eab3473f",
+   "count": 1000,
+   "values": [
+    "0",
+    "1",
+    "1490 NEW",
+    "1911",
+    "1911 BTH",
+    "1911 DX",
+    "1911 GOLFER"
+   ]
+  },
+  "重点项目名称": {
+   "cdId": "d7b2a459a0d044acd8837d10",
+   "count": 5,
+   "values": [
+    "特",
+    "非",
+    "顶",
+    "高"
+   ]
+  },
+  "概念品牌：GOLF": {
+   "cdId": "nb20c85305c7744c4a9f5ddc",
+   "count": 6,
+   "values": [
+    "FILA CORE",
+    "FILA FUSION",
+    "FILA KIDS",
+    "GOLF",
+    "TENNIS"
+   ]
+  },
+  "大系列：生活、专业、跨界、非跨界": {
+   "cdId": "w78578c149c384dda91fe3b7",
+   "count": 5,
+   "values": [
+    "专业",
+    "生活",
+    "跨界",
+    "非跨界"
+   ]
+  },
+  "销售模式": {
+   "cdId": "c39cb6e1f53234201ac2ca0a",
+   "count": 12,
+   "values": [
+    "HD销售单",
+    "唯品会",
+    "团购销售单",
+    "日常销售单",
+    "混合发货",
+    "积分换礼品"
+   ]
+  },
+  "项目类型名称": {
+   "cdId": "f875840a59c9e4800bc63227",
+   "count": 5,
+   "values": [
+    "GOLF大货店",
+    "GOLF寄售店",
+    "GOLF店中店",
+    "GOLF独立店"
+   ]
+  },
+  "业绩归属门店代码": {
+   "cdId": "nd5f1d416a78c4eeb8eaf2a4",
+   "count": 1000,
+   "values": [
+    "2003",
+    "2005",
+    "2006",
+    "2007",
+    "2014",
+    "2017",
+    "2022",
+    "2024"
+   ]
+  },
+  "业绩归属门店名称": {
+   "cdId": "uc008f969d98840c687b3f76",
+   "count": 1000,
+   "values": [
+    "2026.11.24-12.7潍坊银座儿童展卖",
+    "26年即墨利群特卖11.18-11.30",
+    "26年壹方天地FILA KIDS特卖店",
+    "982创动空间官网",
+    "982创动空间店",
+    "FILA FUSION斐乐河北专卖店",
+    "FILA FUSION长春红旗街万达直播店",
+    "FILA SG SHOPLINE"
+   ]
+  },
+  "家族名": {
+   "cdId": "v4a48608c571a41c09feeed3",
+   "count": 489,
+   "values": [
+    "1911",
+    "1911家族",
+    "1911家族-1911",
+    "1970家族-1970",
+    "4810",
+    "4810雪峰",
+    "50-50家族"
+   ]
+  },
+  "鞋名(中文)": {
+   "cdId": "xbc13c1732c9845ccb689b11",
+   "count": 1000,
+   "values": [
+    "0",
+    "1",
+    "1911 2代",
+    "1911 2代 梵高联名款",
+    "1911 DX",
+    "1911 软钉高球鞋",
+    "1911 高尔夫球鞋"
+   ]
+  },
+  "订单类型": {
+   "cdId": "sbd7f81dbd66b4cf9a3058ec",
+   "count": 11,
+   "values": [
+    "奥莱专供",
+    "工服",
+    "抖音专供",
+    "期货补单",
+    "期货订单",
+    "海外回购",
+    "物料"
+   ]
+  }
+ },
+ "R06": {
+  "业务区域名称": {
+   "cdId": "a473c7379cdf740e7b4702d0",
+   "error": "POST /api/selector/a473c7379cdf740e7b4702d0/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "区域分公司名称": {
+   "cdId": "m82c627291c334280afaacc9",
+   "error": "POST /api/selector/m82c627291c334280afaacc9/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "经营区域名称": {
+   "cdId": "m088f4b5e0d644d5ca7fdfdd",
+   "error": "POST /api/selector/m088f4b5e0d644d5ca7fdfdd/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "节假日名称": {
+   "cdId": "r2227dfb2217347bfa524639",
+   "error": "POST /api/selector/r2227dfb2217347bfa524639/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "商场名称": {
+   "cdId": "t5c72e7f65bcf461db4b2443",
+   "error": "POST /api/selector/t5c72e7f65bcf461db4b2443/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "CMS门店代码": {
+   "cdId": "k1574ffb14a884b28af8930f",
+   "error": "POST /api/selector/k1574ffb14a884b28af8930f/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "门店名称": {
+   "cdId": "tf4e181066493448ba0cbced",
+   "error": "POST /api/selector/tf4e181066493448ba0cbced/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "渠道品牌名称": {
+   "cdId": "k748730e8b9f4488ab7a18bf",
+   "error": "POST /api/selector/k748730e8b9f4488ab7a18bf/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "经营类型描述": {
+   "cdId": "gd5b0ee0b26014158b8283bd",
+   "error": "POST /api/selector/gd5b0ee0b26014158b8283bd/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "门店类型明细描述": {
+   "cdId": "b18cb0c0de8274d9db544dc9",
+   "error": "POST /api/selector/b18cb0c0de8274d9db544dc9/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "集合店": {
+   "cdId": "ve608f89a29354fb7bc4e0dd",
+   "error": "POST /api/selector/ve608f89a29354fb7bc4e0dd/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "大类名称": {
+   "cdId": "i32cf2d216b8742f18a3539b",
+   "error": "POST /api/selector/i32cf2d216b8742f18a3539b/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "中类名称": {
+   "cdId": "k01e33653c2b5447da355d74",
+   "error": "POST /api/selector/k01e33653c2b5447da355d74/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "小类名称": {
+   "cdId": "be496c90a73be4d419e1b898",
+   "error": "POST /api/selector/be496c90a73be4d419e1b898/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "品牌名称": {
+   "cdId": "t3d4d89e3bf6c47c4a0f7d99",
+   "error": "POST /api/selector/t3d4d89e3bf6c47c4a0f7d99/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "系列名称": {
+   "cdId": "sdd0c1a7ea70849ff8ef0f2a",
+   "error": "POST /api/selector/sdd0c1a7ea70849ff8ef0f2a/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "产品子系列名称": {
+   "cdId": "s59904ace8240428da651a73",
+   "error": "POST /api/selector/s59904ace8240428da651a73/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "配货季": {
+   "cdId": "v4efc46b2dbd24f17bfe8530",
+   "error": "POST /api/selector/v4efc46b2dbd24f17bfe8530/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "鞋名": {
+   "cdId": "i679e26cc9f56428f8da52a3",
+   "error": "POST /api/selector/i679e26cc9f56428f8da52a3/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "货号": {
+   "cdId": "u4175096cb6904ff082df7fa",
+   "error": "POST /api/selector/u4175096cb6904ff082df7fa/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "节假日日期": {
+   "cdId": "x5f6b7deceeb541f488df9af",
+   "error": "POST /api/selector/x5f6b7deceeb541f488df9af/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "品牌大区": {
+   "cdId": "sb890d63dc66445259ad849c",
+   "error": "POST /api/selector/sb890d63dc66445259ad849c/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "销售渠道描述": {
+   "cdId": "j707cc829f39c43faa5f1d96",
+   "error": "POST /api/selector/j707cc829f39c43faa5f1d96/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "概念品牌：GOLF": {
+   "cdId": "p39f5bac422f44a3d88b6661",
+   "error": "POST /api/selector/p39f5bac422f44a3d88b6661/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  },
+  "重点项目名称": {
+   "cdId": "h522bdfdd88f54ca19f7ae38",
+   "error": "POST /api/selector/h522bdfdd88f54ca19f7ae38/data -> 500: {\"error_code\":5001,\"error_message\":\"JsResultException(errors:Li"
+  }
+ }
+}
