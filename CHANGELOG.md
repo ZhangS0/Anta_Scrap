@@ -12,6 +12,65 @@
 
 影响范围图标：🔴 需重启 MCP 服务端 ｜ 🟡 需用户动作（如重装依赖）｜ 🟢 无感（更新即生效）
 
+## [1.3.0] - 2026-12-03
+
+来源：2026-10-19~12-03 使用端反馈日志复盘（约 1,400 条、38 个上报账号）。**使用端无需同步更新**——服务端改动向后兼容：
+`/mcp` 路径、两个工具的名字与入参、CSV 内容都不变；原本会失败的模板写法变宽松；报错文案只在原本就失败的路径上变化。
+唯一会改变既有模板结果的点：`report_spec.dynamic_params` 条目里的 `value` 原先被丢弃，现在作为默认值生效。
+
+🔴 **服务端（需重启 MCP）**
+
+- **BI 瞬时错误自动重试**（`export.py`）：下载接口 5xx/断连最多 3 次（退避 2s/5s），轮询遇断连继续等待到时限，
+  下载仍失败且预算允许时自动重新触发一次导出；4xx（模板错误、1004 权限）不重试。最坏总耗时仍低于平台 600s 超时。
+- **模板校验**（`templates.py`）：`filters` / `dynamic_params` / `rows·metrics` 等写法错误，从
+  `未知错误: TypeError: string indices must be integers` 变为带位置与示例的 `模板错误: 模板 'filters' 必须是…`；
+  `filters` 额外接受映射形 `{字段名: 值或列表}` 与单个 `{name, values}`；`filter_type: BT` 区间筛选透传到 BI
+  （ER04 按日期区间取数已实测：`2026-10-01~10-07` 精确 7 天）。23 份既有模板的 `template_to_params` 输出与改动前完全一致。
+- **`report_spec.dynamic_params` 条目的 `value` 生效**作为默认值（顶层未给时；顶层给了以顶层为准）。
+- **`GET /health`** → `{"status":"ok","version","uptime_s","pid"}`；设了 `ANTA_MCP_API_KEY` 时同样要带
+  `Authorization`（否则 401）。进程挂起时端口仍可达但 HTTP 无响应，所以探活要看这一层。
+- **`submit_feedback` 服务端归一**（不拒绝任何提交）：`context.status` 同义词归一为
+  `ok|partial|failed|blocked|recovered`（原文存 `status_raw`）；`skill_call` 缺 `report` 时按标题前缀推断并标
+  `report_inferred`；带 `context.event_date` 时写入该日文件；邮箱脱敏为 `***@***`；username 非工号形态时返回串末尾提示。
+- 未归类异常的返回串末尾附服务端代码位置 `@ 文件:行号 函数 ← 文件:行号 函数`，便于使用端报 issue。
+- 模板/spec 里出现不支持的键（`page_filters` / `page_params` / `control_params` / `controls` / `params`）：
+  默认只在服务端日志告警、照常执行；设 `ANTA_MCP_STRICT_TEMPLATE=1` 才报错。新环境变量 `ANTA_FEEDBACK_DIR`（反馈目录覆盖，测试用）。
+
+🟡 **部署机（需人工动作）**
+
+- `start_anta_mcp.bat` **key 为空拒启**（它监听 0.0.0.0，不再默认开放模式）；本地调试要开放须显式
+  `ANTA_MCP_ALLOW_OPEN=1`。**部署前把 `ANTA_MCP_API_KEY` 设为用户级持久环境变量**（否则 bat 会等键盘输入，
+  看门狗拉起的新窗口也会卡住）。
+- 新增 `scripts/mcp_watchdog.py`：每 60 秒 `GET /health`，连续 3 次无响应 → 留现场（`~/.anta_scrap/watchdog/incident-<时间>.txt`：
+  占端口 PID、进程树、启动时间）→ `taskkill /F /T` 结束整条启动链 → 以新控制台窗口重启 bat → 等恢复并记日志。
+  针对 10-23（约 62 小时）与 11-02（约 108 分钟）两次靠人工重启才恢复的挂起。安装见 `docs/SCHEDULED_REPORTS.md`「SOP 4」。
+- 新增 `scripts/feedback_stats.py`（反馈日志统计，只读）：按日/数据所属日/类别/账号/报表/状态汇总、去重、
+  status 归一、识别服务端挂起区间。
+
+🟢 **skill 与文档（`update_agent apply` 分发，无感）**
+
+- `anta-bi/SKILL.md`：「已接入的新报表」更新为全部 26 个（MAIA 8 / FILA 7 / 迪桑特 3 / 可隆 8，含品牌账号硬边界——
+  跨品牌查询实测 1004）；`export_report` 只有 5 个入参、不落盘（没有 `output_file_path`）；返回四种形态与可直接用的解包函数；
+  模板写法硬规则（页面控件=动态参数、值写顶层；区间用 BT；日期参数必传；可隆区域改名）；反馈写法约定；
+  排错对照新增：模板写法错误、`未知错误 … @`、`凭证失效`、下载接口 500、服务端挂起（只报一次 issue）、`isDsReadable=False`。
+- 指引修正（均为维护者 2026-12-03 真实导出核实）：R03-迪桑特 `商品品牌` 值域必须带前缀（`迪桑特-大货/高尔夫/儿童/BLANC`，
+  旧示例写 `迪桑特` 返回 0 行）；日报 `连带率同比` 的请求名是 `连带率同比_1`（CSV 列名仍为 `连带率同比`）；
+  ER04 `统计日期` 支持 `filter_type: BT`；可隆区域枚举 2026-11 改名（西北→陕甘、香港→港澳、青海→青宁，旧名静默返回空）；
+  可隆日报没有「商品品牌」字段（加了导出 FAILED）、`城市` 维度 FAILED 用 `城市_映射`；售罄率专报
+  `入库售罄率开累` 有还原/未还原 O2O 两版、小类/中类维度补记、只认 `结束日期-户外-R02`；会员 dashboard
+  「多数指标有同期变体，并非全部」；小票分析日期值写顶层 `dynamic_params`、filters 是列表。
+- **未复现项如实标注**：「IN 值 >20 丢行」（三次复测 158 个值全量返回）、「内置 retail_daily_kolon 忽略日期参数」
+  （内置与 spec 结果一致）、「小票分析小类维度 FAILED」（复测正常）。
+- `anta-bi-onboard`：补「免 HAR 接入」方法（页面元数据在线探索，sourceCdId=选择器卡片自身 cdId）与「使用端自加报表回流」要求；
+  `bi-report-rerun`：重跑四项自检（窗口一致性、累加 vs 直查对账、层级合计断言、拼接口径一致）；
+  `bi-report-build`：必问的五项展示口径；`hamilton-report`：低基数同比、合计行取 BI 上层级、比率用加权。
+- 使用端 `AGENTS.md` 反馈义务同步（`skill_call` 必带 report + 枚举 status、`event_date`、持续故障只报一次、不写邮箱/具名绩效）；`USAGE.md` 报表速查改完整清单、FAQ 加服务端不可达 / 1004 / 数据范围。
+- 维护者文档：`SCHEDULED_REPORTS.md` 按日志重建任务矩阵（16 个例程，含账号与主/备通道）；SOP 3 更新
+  （授权码 900 秒 × 2 轮、`invalidParameter.authCode.notFound`、`image_upload_failed`、连续 ≥3 天切备用通道——
+  11-16 起东北区日报已改邮件主通道）；新增 SOP 4「服务端应用层挂起」、SOP 5「定时未唤醒 / 清洗回退」；
+  自检清单补 BI 结算回补取证（单日 ≥0.5% 先取证）、星期错位、周一错峰。`ACCOUNT_PERMISSIONS.md` 补 10~12 月观察、
+  数据集级导出权限（`isDsReadable=False`）、品牌专属账号；`PAGE_DISCOVERY.md` 默认页示例更正为 1.2.2 对调后的值。
+
 ## [1.2.8] - 2026-12-01
 
 - 🟢 新增报表指引 `member_order_product_descente`（迪桑特会员订单商品分析，spec 路径接入，验证账号 服务账号 1385118；

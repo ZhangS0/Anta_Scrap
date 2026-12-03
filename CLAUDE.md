@@ -35,13 +35,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## MCP 服务（对外查询主入口）
 
-- **启动**：`anta-mcp --host 0.0.0.0 --port 8000`（streamable-http，端点 `/mcp`；默认端口 8000，可用 `MCP_HTTP_PORT` 覆盖。本地部署用 `start_anta_mcp.bat`，跑在 **8002**）。常驻供 agent 调用。
+- **启动**：`anta-mcp --host 0.0.0.0 --port 8000`（streamable-http，端点 `/mcp`；默认端口 8000，可用 `MCP_HTTP_PORT` 覆盖。本地部署用 `start_anta_mcp.bat`，跑在 **8002**，Windows 控制台窗口、无保活——配 `scripts/mcp_watchdog.py` 看护）。常驻供 agent 调用。
 - **两工具**：
-  - `export_report(username, template_yaml, password="", dom_id="", output_name="")`：登录在服务端完成，返回 CSV 全文文本。`template_yaml` 含 `report`（内置报表 key）**或** `report_spec` 块（新报表连接 spec，从该报表指引「报表连接 spec」小节复制）；`password` 仅首次登录/登录失败时传，日常只传 `username`。
-  - `submit_feedback(username, category, title, body="", context_json="")`：agent 使用反馈回传（category 白名单 `skill_call`/`field_note`/`report_note`/`issue`；**body 必填一句话摘要，空 body 会被拒绝**；32k 截断；写入前按 accounts.json 脱敏密码）。按天追加到项目 `feedback/YYYY-MM-DD.jsonl`（gitignore），供维护者改进 skills 与字段指引；调用约定写在 AGENTS.md「反馈义务」与各 skill 检查点。
+  - `export_report(username, template_yaml, password="", dom_id="", output_name="")`：登录在服务端完成，返回 CSV 全文文本。`template_yaml` 含 `report`（内置报表 key）**或** `report_spec` 块（新报表连接 spec，从该报表指引「报表连接 spec」小节复制）；`password` 仅首次登录/登录失败时传，日常只传 `username`。**只有这 5 个入参**，不落盘、不返回文件路径（没有 `output_file_path` 之类参数；大结果由调用方平台转存）。模板写法错误（filters 非列表、metrics 项不是字符串、dynamic_params 非映射…）返回带位置与示例的 `模板错误`；未归类异常返回 `未知错误: <类型>: <消息> @ 文件:行号 函数 ← 文件:行号 函数`。
+  - `submit_feedback(username, category, title, body="", context_json="")`：agent 使用反馈回传（category 白名单 `skill_call`/`field_note`/`report_note`/`issue`；**body 必填一句话摘要，空 body 会被拒绝**；32k 截断；写入前按 accounts.json 脱敏密码）。按天追加到项目 `feedback/YYYY-MM-DD.jsonl`（gitignore），供维护者改进 skills 与字段指引；调用约定写在 AGENTS.md「反馈义务」与各 skill 检查点。**服务端归一**（1.3.0，不拒绝任何提交）：`context.status` 同义词归一为 `ok|partial|failed|blocked|recovered`（原文存 `status_raw`）；`skill_call` 缺 `report` 时按标题前缀推断（内置 key + `references/*.md` 文件名）并标 `report_inferred`；`context.event_date` 存在时写入该日文件；邮箱脱敏为 `***@***`；username 非工号形态时返回串末尾提示。归一规则在 `feedback_rules.py`（纯函数，`scripts/feedback_stats.py` 共用）。
+- **`/health`**（1.3.0）：`GET /health` → `{"status":"ok","version","uptime_s","pid"}`；设了 key 时同样要带 `Authorization`（否则 401）。给 `scripts/mcp_watchdog.py` 探活用——**进程挂起时 TCP 端口仍可达但 HTTP 空响应**，所以探活必须看 HTTP 层而不是端口。
 - **接入**：`claude mcp add --transport http anta-bi http://<host>:<port>/mcp`（或项目 `.mcp.json`，已 gitignore）。
-- **鉴权**：外网暴露须设 `ANTA_MCP_API_KEY`（调用带 `Authorization: Bearer <key>`）并走 HTTPS。
+- **鉴权与环境变量**：外网暴露须设 `ANTA_MCP_API_KEY`（调用带 `Authorization: Bearer <key>`）并走 HTTPS。`start_anta_mcp.bat` 在 key 为空时**拒绝启动**（监听 0.0.0.0），本地调试要开放模式须显式设 `ANTA_MCP_ALLOW_OPEN=1`。可选：`ANTA_MCP_STRICT_TEMPLATE=1`（模板/spec 里出现不支持的键 `page_filters/page_params/control_params/controls/params` 时报错，默认只在服务端 stderr 告警）、`ANTA_FEEDBACK_DIR`（反馈目录覆盖，默认项目 `feedback/`，测试用）、`ANTA_WATCHDOG_WEBHOOK`（看门狗钉钉机器人通知）。
 - **多用户凭证**：`~/.anta_scrap/credentials.json`（按账号存 JWT，map 格式）+ `~/.anta_scrap/accounts.json`（按账号存密码，明文 0600）。`auth/session.py:resolve_credentials()` 负责缓存优先/失效重登，MCP 路径用它；CLI 路径用 `AntaSession.ensure()`。
+- **运维脚本**（仅部署机/维护者，不随 skill 分发）：`scripts/mcp_watchdog.py`（探活 + 留现场 + 杀启动链 + 新窗口重启 bat；`--once` 退出码 0/1 可当探针；日志与现场文件在 `~/.anta_scrap/watchdog/`）、`scripts/feedback_stats.py`（反馈日志统计，只读）。安装与 SOP 见 `docs/SCHEDULED_REPORTS.md`。
 
 ## 常用命令
 
@@ -58,6 +60,14 @@ anta-cli login
 anta-cli export -t retail_daily_descente.default
 anta-cli export -t retail_daily_kolon.default --name kolon_daily
 # 不带 -t 时默认模板 retail_daily_descente.default
+
+# 部署机：探活一次（退出码 0=存活 1=挂起）/ 常驻看护
+python scripts/mcp_watchdog.py --once --dry-run
+python scripts/mcp_watchdog.py --port 8002
+
+# 反馈日志统计（只读）
+python scripts/feedback_stats.py --since 2026-11-01 --by day,report
+python scripts/feedback_stats.py --issues --outages --since 2026-10-19
 ```
 
 无单元测试套件；验证方式是跑 CLI/MCP 看真实接口返回。`captures/` 目录存 BI 查询过程留档（HAR 抓包、请求负载 txt、指标说明 xlsx；`*.har` 不进库），是字段/接口行为的验证 truth 来源。
@@ -144,6 +154,7 @@ POST /api/export/file/common/{taskId}       → 二进制流（body 带 download
 - 只走 CSV（`PIVOT` = Excel 通道已不用）
 - 轮询响应在裸态时 `status` 在顶层，包装态时在 `response.status`，`poll_task` 两种都兼容
 - 文件名从 `content-disposition` 解析（RFC 5987 `filename*` 优先）；Windows 落盘前用 `re.sub(r'[\\/:*?"<>|]', "_", name)` 替换非法字符
+- **瞬时错误重试**（1.3.0，`export.py`）：`AntaAPIError.status_code` 记录 HTTP 状态；`poll_task` 遇传输层错误或 5xx 继续轮询到 deadline；`download` 对 5xx/断连最多 3 次（退避 2s/5s）；`fetch_content()` 在下载失败且预算（240s）允许时自动重新触发一次导出。模板错误、1004 之类 4xx 不重试。最坏总耗时仍低于平台 600s 超时
 
 ### 8. JWT 14 天有效期 + 全自动凭证恢复
 登录后 `exp` 是签发时间 +14 天（1209600 秒）。`auth/login.py:_decode_jwt_exp` 从 JWT payload 解出 `exp` 存入 `Credentials.expires_at`。
@@ -190,6 +201,8 @@ limit: 50
 
 注意：`find_template` 只在 `templates/` 根目录按文件名找；workspace 报告目录下的模板（见下节）要用 `load_template` 传绝对路径。
 
+**模板校验**（1.3.0，`templates.py:template_to_params`）：`rows/columns/metrics` 必须是字段名列表（单个字符串自动包成列表，非字符串项报 `模板错误` 带下标）；`filters` 是列表，也接受映射形 `{字段名: 值或列表}` 与单个 `{name, values}`（自动归一），纯字符串报错并附示例；`filter_type` 仅 `IN|BT`（`BT` 必须正好 2 个值，透传为 BI 的区间筛选）；`dynamic_params` 必须是映射；`limit/offset` 必须是整数。**对既有模板零变化**——归一只作用于原本会报错或被忽略的写法。`report_spec.dynamic_params` 条目可带 `value` 作为默认值（顶层未给时使用，`generic.py:_norm_dynamic_params` 保留）。顶层/spec 里出现不支持的键（`page_filters/page_params/control_params/controls/params`）：默认 stderr 告警，`ANTA_MCP_STRICT_TEMPLATE=1` 时报错——**保持默认**，别让旧模板在升级后开始失败（服务端改动须向后兼容旧版用户端）。
+
 ## 报表工作流目录约定（workspace/）
 
 报告任务的资产与产物统一收纳在 `workspace/<报告名>_<报告id>/`（agent 侧工作流规范见 `agent_setup/AGENTS.md` 路由 + 各 `bi-report-*` skill）：
@@ -218,3 +231,5 @@ workspace/<报告名>_<报告id>/       # 一报告任务一目录（报告id=4�
 - **refresh 续期路径未验证**：`refresh_credentials()` 走 CAS 标准 `POST /oauth2.0/token`，未拿到成功样本（活 refresh_token 尚未经历过到期）。不重要：失败会自动落到完整重登（已实测成功）。
 - **会话中途凭证失效不自动恢复**：校验/恢复只在 `ensure()`/`resolve_credentials()` 入口；单次导出任务进行中被服务端作废（error_code 1018）会直接抛 `AntaAPIError`，重跑命令即可自动恢复。
 - **KOLON 报表静默丢指标**：选了该卡片不支持的指标时服务端不报错、只在 CSV 表头里缺列；核对返回表头与请求 metrics 一致（详见各 skill reference 的「已知缺陷」）。
+- **大批量 IN 筛选偶发丢行（单次反馈，未复现）**：2026-11-06 使用端报告 R03 传 158 个货号只回 136 个、无报错，分批后全量；维护者 2026-12-03 三次复测（40 / 158 个值，含 3 维度 × 3 个月窗口）均全量返回。调用方须核对返回键数=请求数，缺失时分批重查并报 issue 附模板。
+- **MCP 进程应用层挂起，根因未定位**：2026-10-23 挂起约 62 小时、11-02 约 108 分钟，症状是 TCP 可达、HTTP 空响应，进程不退出。1.3.0 起有 `/health` + `mcp_watchdog.py` 自动重启并在 `~/.anta_scrap/watchdog/incident-*.txt` 留现场（占端口 PID、进程树、启动时间）；下次发生先看现场文件，再考虑加 faulthandler dump 定位卡点。

@@ -14,9 +14,17 @@
 #### KOLON零售日报 (`retail_daily_kolon`)
 ```python
 class RetailDailyKolonReport(BaseReport):
-    page_id = "ne63f6cf08bbb40c28b814e8"  # 默认页面
-    candidate_page_ids = ["e71d78d5bb6234d5ead169a2"]  # 候选页面
+    page_id = "e71d78d5bb6234d5ead169a2"  # 默认页面（卡片配置完整，客流/试衣可导出）
+    candidate_page_ids = ["ne63f6cf08bbb40c28b814e8"]  # 候选页面（旧默认；客流/试衣跨数据集，导出静默丢列）
 ```
+
+> **1.2.2（2026-09-27）对调了默认页与候选页**：此前默认是 `ne63f6cf…`，「KOLON 客流/试衣不可导出」的结论
+> 根因就是它。对调后部署机须清理 `~/user_page_mappings.json` 里本报表的缓存映射——**缓存优先于默认页**，
+> 旧缓存会把请求继续路由到坏页面。
+>
+> **并非所有 1004 都是页面实例问题**：BI 权限按「账号 × 页面」分配。跨品牌（迪桑特/可隆账号查 MAIA 报表、
+> MAIA 账号查可隆日报）必然 1004，补候选页也没用；MAIA 账号的 `/api/user/menu`、`/api/user/recent` 本身就
+> 返回 1004，页面发现会降级到候选页验证，属正常。账号权限矩阵见 [ACCOUNT_PERMISSIONS.md](ACCOUNT_PERMISSIONS.md)。
 
 ## 新用户页面添加流程
 
@@ -51,9 +59,9 @@ python scripts/collect_user_pages.py <工号B>
 
 ```python
 class RetailDailyKolonReport(BaseReport):
-    page_id = "ne63f6cf08bbb40c28b814e8"
+    page_id = "e71d78d5bb6234d5ead169a2"
     candidate_page_ids = [
-        "e71d78d5bb6234d5ead169a2",  # 用户<工号B>
+        "ne63f6cf08bbb40c28b814e8",  # 旧默认页面
         # 添加新发现的页面ID...
     ]
 ```

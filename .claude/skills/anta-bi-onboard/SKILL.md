@@ -14,8 +14,8 @@ git 提交仅为沉淀知识供后续复现，不再有"部署重启"环节。
 
 | 输入 | 必需 | 用途 |
 |---|---|---|
-| 完整查询过程 HAR | ✅ | 页面/卡片/数据集 ID、配置态字段、响应形态 truth |
-| 查询参数 txt（请求负载） | ✅ | dynamic_params、field_source_cdid、payload 结构 |
+| 完整查询过程 HAR **或** 报表页面 URL | ✅（二选一） | 页面/卡片/数据集 ID、配置态字段、响应形态 truth。只有 URL 时走「免 HAR 接入」（页面元数据在线探索，见 cheatsheet 末节） |
+| 查询参数 txt（请求负载） | 有 HAR 时 ✅ | dynamic_params、field_source_cdid、payload 结构 |
 | 指标说明 xlsx/md | 可选 | 字段业务口径，写进 skill 指引 |
 
 ## 四步流程
@@ -38,6 +38,13 @@ git 提交仅为沉淀知识供后续复现，不再有"部署重启"环节。
 4. **交付**：git 提交（建议 `docs: add <key> report guide`，仅文档+可选 specs 数据文件）；
    调 MCP `submit_feedback` 报 `report_note`：新报表的特殊约定（筛选依赖/静默丢指标/
    日期参数口径），供维护者复核指引。
+5. **回流（使用端自加的报表）**：使用端自己按本流程接入的报表（本地 `references/<key>.md`，
+   如订货会、巡店、成本分析）不会自动进入上游仓库。交付时的 `report_note` **必须带全四样**，
+   维护者才能在本仓库复现指引并随 `update_agent apply` 分发给所有人：
+   ① `page_id` / `card_id` / `default_ds_id`；② `dynamic_params`（含 dpId/valueType/sourceCdId）或注明
+   「无日期参数」；③ `field_source_cdid`；④ 已验证的坑（筛选值写法、FAILED 的字段、1004 /
+   `isDsReadable=False` 等权限现象）。title 以 `<key>` 开头。上游同名指引发布后，本地自加文件需自行
+   确认并删除（`apply` 不覆盖自加指引）。
 
 > 「内置子类」路径（写 `anta_scrap/reports/<name>.py` + config 注册 + 重启）仅用于维护
 > 既有 6 报表；新报表一律走本纯文档流程，不改服务端。
