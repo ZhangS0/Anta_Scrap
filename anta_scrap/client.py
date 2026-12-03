@@ -18,7 +18,13 @@ from anta_scrap.auth.token_store import Credentials
 
 
 class AntaAPIError(RuntimeError):
-    """BI API 返回非 2xx 或 result!=ok。"""
+    """BI API 返回非 2xx 或 result!=ok。
+
+    status_code：HTTP 状态码（非 HTTP 来源的 AntaAPIError 为 None），供上层区分
+    瞬时 5xx（值得重试）与确定性 4xx。
+    """
+
+    status_code: Optional[int] = None
 
 
 class AntaClient:
@@ -90,9 +96,9 @@ class AntaClient:
         if resp.status_code == 401:
             return resp  # 让 session 层判断
         if resp.status_code >= 400:
-            raise AntaAPIError(
-                f"{method} {path} -> {resp.status_code}: {resp.text[:500]}"
-            )
+            err = AntaAPIError(f"{method} {path} -> {resp.status_code}: {resp.text[:500]}")
+            err.status_code = resp.status_code
+            raise err
         return resp
 
     def _infer_page_id(self, path: str) -> Optional[str]:

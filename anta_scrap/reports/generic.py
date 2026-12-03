@@ -10,11 +10,15 @@ spec 键（camelCase 与 HAR / 内置子类常量逐字一致，文档可直接�
     card_name                                 卡片名（payload name / 文件名兜底，默认取 key）
     default_ds_id                             多数据集报表的默认数据集
     candidate_page_ids                        页面发现候选页列表
-    dynamic_params                            参数名 → {dpId*, valueType=DATE, sourceCdId}
+    dynamic_params                            参数名 → {dpId*, valueType=DATE, sourceCdId, value?}
+                                              （value=该参数默认值，顶层 dynamic_params 未给出时生效）
     field_source_cdid                         筛选字段名 → sourceCdId（选择器卡片 ID）
     har_fields | har_fields_file              配置态字段第三源（二选一；file 相对项目根）
     reference                                 报错指引文件名（默认取 key）
     default_template                          默认查询块（可选，无运行时调用方）
+
+不支持 page_filters/filters/controls/params 等键（页面级控件是动态参数）：默认 stderr 告警，
+ANTA_MCP_STRICT_TEMPLATE=1 时报 SpecError。
 """
 
 from __future__ import annotations
@@ -26,7 +30,7 @@ from anta_scrap.client import AntaClient
 from anta_scrap.config import PROJECT_ROOT
 from anta_scrap.models import QueryParams
 from anta_scrap.reports.base import BaseReport
-from anta_scrap.templates import template_to_params
+from anta_scrap.templates import template_to_params, unsupported_keys, warn_unsupported
 
 
 class SpecError(ValueError):
@@ -69,6 +73,10 @@ def _norm_dynamic_params(raw) -> Dict[str, dict]:
             "valueType": str(cfg.get("valueType") or "DATE"),
             "sourceCdId": (str(cfg["sourceCdId"]).strip() if cfg.get("sourceCdId") else None),
         }
+        # 条目自带 value → 该参数的默认值（template_to_params 在顶层未给出时使用）。
+        # 1.3.0 前被直接丢弃：使用端把日期写在这里，静默按 BI 默认区间查了全量
+        if cfg.get("value") is not None:
+            out[str(name)]["value"] = cfg["value"]
     return out
 
 
@@ -126,6 +134,7 @@ class GenericReport(BaseReport):
         dps = _norm_dynamic_params(spec.get("dynamic_params"))
         fsrc = _norm_field_source(spec.get("field_source_cdid"))
         har_items = _resolve_har_items(spec)
+        warn_unsupported("report_spec", unsupported_keys(spec), SpecError)
 
         super().__init__(client, username=username)
         # 注意：dict/list 一律新建，绝不共享类属性或外部可变对象

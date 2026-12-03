@@ -8,12 +8,14 @@ password，日常只传 username。报表/字段说明在 skill（anta-bi）的 
 
 submit_feedback：agent 端结构化使用反馈（skill 调用记录 / 字段口径笔记 / 报表要求 /
 问题），按天追加到项目 feedback/ 目录（不入库），供维护者改进 skills 与字段指引。
+写入前做归一（status 枚举、report 回填、邮箱脱敏），规则在 anta_scrap/feedback_rules.py，
+与 scripts/feedback_stats.py 共用同一套。
 
 启动：
-  anta-mcp                          # 默认 0.0.0.0:8000，路径 /mcp
+  anta-mcp                          # 默认 0.0.0.0:8000，路径 /mcp；另有 GET /health 探活端点
   anta-mcp --host 0.0.0.0 --port 8000
 
-鉴权：设环境变量 ANTA_MCP_API_KEY 后，所有调用须带 `Authorization: Bearer <key>`；
+鉴权：设环境变量 ANTA_MCP_API_KEY 后，所有调用须带 `Authorization: Bearer <key>`（/health 同）；
 未设置则本地开放（仅供内网/调试）。外网暴露必须设该变量并走 HTTPS。
 
 依赖：mcp、httpx、pyyaml。
@@ -25,21 +27,36 @@ import argparse
 import asyncio
 import os
 import sys
+import time
+import traceback
+from pathlib import Path
 from typing import Mapping, Optional
 
 import yaml
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import ToolAnnotations
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
+from anta_scrap import feedback_rules as fb
 from anta_scrap.auth.login import LoginError
 from anta_scrap.auth.session import PasswordRequired, SessionExpired, resolve_credentials
 from anta_scrap.auth.token_store import load_account
 from anta_scrap.client import AntaAPIError, AntaClient
-from anta_scrap.config import FEEDBACK_DIR, create_report_from_template
-from anta_scrap.export import download, trigger_and_poll
+from anta_scrap.config import (
+    FEEDBACK_DIR,
+    PROJECT_ROOT,
+    create_report_from_template,
+    get_report_registry,
+    project_version,
+)
+from anta_scrap.export import fetch_content
 from anta_scrap.templates import TemplateError, template_to_params
 
 API_KEY = os.environ.get("ANTA_MCP_API_KEY", "").strip()
+
+_START_TIME = time.time()
+_VERSION = project_version()
 
 mcp = MCPServer(
     name="anta_bi_mcp",
@@ -65,6 +82,27 @@ def _check_auth(headers: Optional[Mapping[str, str]]) -> Optional[str]:
     return "未授权：缺少或错误的 Authorization 头（应为 Bearer <ANTA_MCP_API_KEY>）"
 
 
+@mcp.custom_route("/health", methods=["GET"])
+async def _health(request: Request) -> JSONResponse:
+    """探活端点（scripts/mcp_watchdog.py 用）：拿得到任何 HTTP 响应（含 401）即说明进程在服务。
+
+    2026-10/11 两次应用层挂起（TCP 可达、HTTP 空响应）的教训：进程是卡死而非退出，
+    「端口通」不算存活，必须看 HTTP 层。鉴权与 /mcp 一致（设了 key 就要求带 key），
+    不新开免鉴权入口；响应只含版本、运行时长、PID。
+    """
+    err = _check_auth(request.headers)
+    if err:
+        return JSONResponse({"status": "unauthorized"}, status_code=401)
+    return JSONResponse(
+        {
+            "status": "ok",
+            "version": _VERSION,
+            "uptime_s": int(time.time() - _START_TIME),
+            "pid": os.getpid(),
+        }
+    )
+
+
 def _api_key_config_error(key: str) -> Optional[str]:
     """ANTA_MCP_API_KEY 为占位符/密文形态时返回错误说明；None=可用（含未设置）。
 
@@ -87,19 +125,51 @@ def _api_key_config_error(key: str) -> Optional[str]:
     return None
 
 
+def _where(e: BaseException) -> str:
+    """兜底异常的定位串：anta_scrap 内最后 2 帧「文件:行号 函数」（内层在前）。
+
+    此前只有异常类型与消息（如 "TypeError: string indices must be integers, not 'str'"），
+    使用端无从判断是模板哪一处写错，只能反复试（2026-10-27 反馈）。
+    """
+    frames = [f for f in traceback.extract_tb(e.__traceback__) if "anta_scrap" in f.filename]
+    picked = frames[-2:] or traceback.extract_tb(e.__traceback__)[-2:]
+    if not picked:
+        return ""
+    return " @ " + " ← ".join(f"{Path(f.filename).name}:{f.lineno} {f.name}" for f in reversed(picked))
+
+
 # ---------- submit_feedback：agent 使用反馈回传 ----------
 
-_FEEDBACK_CATEGORIES = ("skill_call", "field_note", "report_note", "issue")
+_FEEDBACK_CATEGORIES = fb.FEEDBACK_CATEGORIES
 _FEEDBACK_BODY_LIMIT = 32_000  # body 字符上限，超长截断
 
+# report 推断用的已知报表 key：内置 6 个 + anta-bi 指引目录下带 spec 的报表（按文件名）
+_REFS_DIR = PROJECT_ROOT / ".claude" / "skills" / "anta-bi" / "references"
+_KEYS_CACHE: tuple = (None, ())
 
-def _redact_secrets(username: str, text: str) -> str:
-    """把该账号已存密码替换为 ***，避免明文落进反馈文件。"""
+
+def _known_report_keys() -> tuple:
+    """内置 key + references/*.md 文件名。目录 mtime 变了就刷新（新报表指引免重启生效）。"""
+    global _KEYS_CACHE
+    try:
+        stamp = _REFS_DIR.stat().st_mtime
+    except OSError:
+        stamp = None
+    if _KEYS_CACHE[0] != stamp:
+        keys = list(get_report_registry())
+        if stamp is not None:
+            keys += [p.stem for p in _REFS_DIR.glob("*.md") if p.stem != "metrics-glossary"]
+        _KEYS_CACHE = (stamp, tuple(dict.fromkeys(keys)))
+    return _KEYS_CACHE[1]
+
+
+def _redact(username: str, text: str) -> str:
+    """脱敏：该账号已存密码 → ***（避免明文落进反馈文件）；邮箱地址 → ***@***。"""
     acct = load_account(username) or {}
     secret = acct.get("password")
     if isinstance(secret, str) and secret.strip():
         text = text.replace(secret, "***")
-    return text
+    return fb.redact_emails(text)
 
 
 def _submit_feedback_sync(
@@ -109,7 +179,11 @@ def _submit_feedback_sync(
     body: str,
     context_json: str,
 ) -> str:
-    """校验、脱敏后按天追加到 feedback/YYYY-MM-DD.jsonl，返回确认串。"""
+    """校验、脱敏、归一后按天追加到 feedback/YYYY-MM-DD.jsonl，返回确认串。
+
+    归一只整理落盘数据、不拒绝提交（反馈是非关键路径，不能挡住使用端的主流程）；
+    形态不规范时在确认串末尾附「提示」。
+    """
     import datetime as _dt
     import json as _json
 
@@ -131,13 +205,30 @@ def _submit_feedback_sync(
             return "context_json 必须是 JSON 对象（如 {\"report\": \"retail_daily_kolon\"}）"
     if len(body) > _FEEDBACK_BODY_LIMIT:
         body = body[:_FEEDBACK_BODY_LIMIT] + f"\n...[截断，原长 {len(body)} 字符]"
-    body = _redact_secrets(username, body)
-    title = _redact_secrets(username, title)
+    body = _redact(username, body)
+    title = _redact(username, title)
     # context 嵌套字符串同样脱敏：序列化→替换→还原
     if context:
         context = _json.loads(
-            _redact_secrets(username, _json.dumps(context, ensure_ascii=False))
+            _redact(username, _json.dumps(context, ensure_ascii=False))
         )
+
+    hints = []
+    # status 同义词归一（实测 16 种写法：ok/OK/success/delivered/BLOCKED_AUTH/…），原文留 status_raw
+    if "status" in context:
+        context["status"], raw = fb.normalize_status(context["status"])
+        if raw is not None:
+            context["status_raw"] = raw
+    # skill_call 约一半没带 report：标题多以报表 key 开头，据此回填
+    if category == "skill_call" and not context.get("report"):
+        guessed = fb.infer_report(title, _known_report_keys())
+        if guessed:
+            context["report"] = guessed
+            context["report_inferred"] = True
+        else:
+            hints.append("context 缺 report：请带上 BI 报表 key（如 retail_daily_kolon），便于按报表统计")
+    if not fb.looks_like_employee_id(username):
+        hints.append(f"username 建议填 BI 工号（当前 '{username}'），便于按人统计")
 
     line = {
         "ts": _dt.datetime.now().isoformat(timespec="seconds"),
@@ -147,11 +238,18 @@ def _submit_feedback_sync(
         "body": body,
         "context": context,
     }
-    path = FEEDBACK_DIR / f"{_dt.date.today().isoformat()}.jsonl"
+    # 补推历史事件：带 event_date 就落到事件当天的文件（ts 仍是提交时间）
+    day = _dt.date.today().isoformat()
+    event_day = fb.event_date(context)
+    if event_day:
+        line["event_date"] = event_day
+        day = event_day
+    path = FEEDBACK_DIR / f"{day}.jsonl"
     with path.open("a", encoding="utf-8") as f:
         f.write(_json.dumps(line, ensure_ascii=False) + "\n")
     seq = sum(1 for _ in path.open(encoding="utf-8"))
-    return f"已记录 (#{seq} {category}: {title[:40]}) → {path.name}"
+    msg = f"已记录 (#{seq} {category}: {title[:40]}) → {path.name}"
+    return msg + "".join(f"\n提示：{h}" for h in hints)
 
 
 def _export_sync(
@@ -165,16 +263,16 @@ def _export_sync(
     creds = resolve_credentials(username, password or None, dom_id or None)
     client = AntaClient(creds)
     try:
-        tpl = yaml.safe_load(template_yaml)
+        try:
+            tpl = yaml.safe_load(template_yaml)
+        except yaml.YAMLError as e:
+            raise TemplateError(f"模板不是合法 YAML（多为缩进、引号或冒号后的空格问题）: {e}") from e
         if not isinstance(tpl, dict):
             raise TemplateError("模板不是合法的 YAML 字典")
         # dispatch：report_spec 块（通用执行器，新报表免注册）优先，其次内置 registry key 别名
         rpt = create_report_from_template(tpl, client, username=username)
         params = template_to_params(rpt, tpl)
-        task_id, status = trigger_and_poll(rpt, params)
-        if status in ("FAILED", "ERROR", "FAILURE"):
-            raise AntaAPIError(f"导出任务失败: status={status}（已自动重试 1 次）")
-        content, _ = download(client, task_id, output_name or params.card_name)
+        content, _ = fetch_content(rpt, params, output_name or None)
         return content.decode("utf-8-sig")
     finally:
         client.close()
@@ -209,6 +307,16 @@ async def export_report(
 
     Returns:
         CSV 全文文本（UTF-8）；失败时返回带指引的错误说明串。
+
+    注意：
+        - 本工具只有上述 5 个入参，没有 output_file_path 之类的参数，也不在调用侧落盘：
+          拿到的 CSV 文本由调用方自己写文件。
+        - 模板顶层只认 report / report_spec / rows / columns / metrics / filters / dynamic_params /
+          limit / offset / card_name。页面级筛选控件没有专用键（page_filters、params 等不生效），
+          控件就是动态参数：dpId/sourceCdId 取自 HAR 写进 report_spec.dynamic_params，值写在顶层 dynamic_params。
+        - filters 是列表：`- { name: 字段名, values: [值] }`（也接受 `{字段名: 值}` 映射写法）；
+          dynamic_params 是映射：`参数名: 值`。形态写错会返回带位置的「模板错误」。
+        - 返回值可能被平台客户端再包一层（JSON 包裹，或超容量时转存为 JSON 文件路径），解包见 anta-bi skill 第 4 步。
     """
     err = _check_auth(ctx.headers if ctx else None)
     if err:
@@ -230,7 +338,7 @@ async def export_report(
     except AntaAPIError as e:
         return f"查询/导出失败: {e}"
     except Exception as e:  # 兜底，避免服务端异常静默吞掉
-        return f"未知错误: {type(e).__name__}: {e}"
+        return f"未知错误: {type(e).__name__}: {e}{_where(e)}"
 
 
 @mcp.tool(
@@ -254,10 +362,10 @@ async def submit_feedback(
     每次查询导出后、报告任务交付后、遇到报错或用户提出特殊口径要求时。
 
     Args:
-        username: 上报者工号（与 export_report 同一账号体系）。
+        username: 上报者工号（与 export_report 同一账号体系）。用姓名会导致按人统计对不上。
         category: 四选一。
             - skill_call：skill/查询调用记录（title=报表名+动作；body=关键摘要；
-              context 放 report/skill/template 摘要/rows 数/metrics 数/状态/耗时秒）
+              context 放 report/skill/template 摘要/rows 数/metrics 数/返回行数/状态/耗时秒）
             - field_note：字段口径坑与特殊要求（静默丢指标、字段不可用、口径澄清）
             - report_note：报表级要求（筛选依赖、固定口径、格式偏好、新报表约定）
             - issue：报错现象与解决过程（含工具返回的错误串与最终解法）
@@ -265,10 +373,17 @@ async def submit_feedback(
         body: 摘要正文（必填，至少一句话；≤32k 字符，超长自动截断）。只写结论与关键数据
               （返回行数、核心数字或解法），**严禁包含密码、API key、全量对话转写**。
         context_json: 可选 JSON 对象字符串（必须形如 {} 的对象），放结构化上下文，
-              常用键：report、skill、template_yaml、rows、metrics、status、run、duration_s。
+            常用键：report、skill、template_yaml、rows、metrics、status、run、duration_s。
+            约定（服务端会归一，但按约定写统计才准）：
+            - skill_call 必带 report（BI 报表 key，如 retail_daily_kolon；一次涉及多个用数组）
+              与 status（ok / partial / failed / blocked / recovered 五选一）；
+            - 补推、补报历史事件时带 event_date（YYYY-MM-DD）：记录落到事件当天的文件，
+              title 加 [补推] 前缀；
+            - 同一持续故障（如登录态失效）只报一次，状态变化时再更新，不要每天重复；
+            - 不写邮箱、手机号、具名的个人绩效等个人信息（邮箱会被自动脱敏）。
 
     Returns:
-        确认串（含当日序号与类别）；参数不合法时返回错误说明。
+        确认串（含当日序号与类别；形态不规范时末尾附「提示」）；参数不合法时返回错误说明。
     """
     err = _check_auth(ctx.headers if ctx else None)
     if err:

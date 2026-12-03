@@ -27,8 +27,9 @@ TEMPLATES_DIR = PROJECT_ROOT / "templates"
 OUTPUT_DIR = PROJECT_ROOT / "out"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-# agent 反馈落盘目录（submit_feedback 工具写，按天 JSONL，不入库）
-FEEDBACK_DIR = PROJECT_ROOT / "feedback"
+# agent 反馈落盘目录（submit_feedback 工具写，按天 JSONL，不入库）；
+# ANTA_FEEDBACK_DIR 可重定向（测试用，避免污染真实日志），默认项目 feedback/
+FEEDBACK_DIR = Path(os.environ.get("ANTA_FEEDBACK_DIR") or (PROJECT_ROOT / "feedback"))
 FEEDBACK_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -41,6 +42,22 @@ def env_required(key: str) -> str:
     if not val:
         raise RuntimeError(f"环境变量 {key} 未设置，请检查 .env 文件")
     return val
+
+
+def strict_template() -> bool:
+    """ANTA_MCP_STRICT_TEMPLATE=1 时，模板里 export_report 不支持的键（页面级控件等）报错而非仅告警。
+
+    默认只告警：旧模板若带了这些键，一直是被静默忽略的，不能让它们突然失败。
+    """
+    return (os.environ.get("ANTA_MCP_STRICT_TEMPLATE") or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def project_version() -> str:
+    """版本号（根 VERSION 文件，pyproject 动态读取的同一来源）；读不到时返回 unknown。"""
+    try:
+        return (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
+    except OSError:
+        return "unknown"
 
 
 # 报表注册表：report_name -> BaseReport 子类（延迟 import 避免循环依赖）

@@ -9,15 +9,29 @@ if defined ANTA_MCP_API_KEY goto RUN
 
 echo.
 echo ANTA_MCP_API_KEY is not set in environment.
-set /p "ANTA_MCP_API_KEY=Enter API key (leave empty for open mode / local debug only): "
+set /p "ANTA_MCP_API_KEY=Enter API key (empty = quit; open mode needs ANTA_MCP_ALLOW_OPEN=1): "
 echo.
 
 :RUN
-if "%ANTA_MCP_API_KEY%"=="" (
-  echo [WARN] No API key -> OPEN mode. Do NOT expose to the internet this way.
-) else (
-  echo [OK]   Auth enabled (Authorization: Bearer ^<ANTA_MCP_API_KEY^>)
-)
+if defined ANTA_MCP_API_KEY goto AUTH
+if not defined ANTA_MCP_ALLOW_OPEN goto NOKEY
+echo [WARN] ANTA_MCP_ALLOW_OPEN=1 -^> OPEN mode. Do NOT expose to the internet this way.
+goto START
+
+:NOKEY
+echo.
+echo [ERROR] No API key. This server listens on 0.0.0.0, so open mode is refused.
+echo         Deploy machine : set ANTA_MCP_API_KEY as a persistent user environment variable
+echo                          ^(also required by scripts\mcp_watchdog.py, which restarts this bat unattended^)
+echo         Local debug    : set ANTA_MCP_ALLOW_OPEN=1 to allow open mode
+echo.
+pause
+exit /b 2
+
+:AUTH
+echo [OK]   Auth enabled (Authorization: Bearer ^<ANTA_MCP_API_KEY^>)
+
+:START
 echo.
 echo Endpoint: http://0.0.0.0:8002/mcp
 echo Press Ctrl+C to stop.
