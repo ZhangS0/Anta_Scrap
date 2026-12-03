@@ -114,7 +114,7 @@ description: 安踏 BI（datav.anta.com）数据查询与导出。当用户要�
                pass                                                                 # 不是 JSON 包裹，原样使用
        return text
    ```
-   **纪律：先把拿到的文本原样落盘到 `out/<报告名>/<run>/raw_response.txt`，再在本地解包成 CSV；解包失败绝不允许重新调 export_report**（那会重复触发 BI 导出任务），只对已有文本做格式处理。每次导出后核对：①CSV 表头与请求的 metrics 一致（KOLON 系会静默丢列）；②返回行数/主键数符合预期（多值筛选丢行、行级数据权限）；③日期范围（rows 含日期维度时）。解包后以 markdown 表格/摘要向用户呈现关键数据；数据量大时先汇总再展示。
+   **纪律：先把拿到的文本原样落盘到 `out/<报告名>/<run>/raw_response.txt`，再在本地解包成 CSV；解包失败绝不允许重新调 export_report**（那会重复触发 BI 导出任务），只对已有文本做格式处理。每次导出后核对：①CSV 表头与请求的 metrics 一致（KOLON 系会静默丢列）；②返回行数/主键数符合预期（多值筛选偶发丢行、行级数据权限）；③日期范围（rows 含日期维度时）；④**CSV 行序不保证稳定**（BI 侧行为：同一查询两次导出的行顺序可能不同，2026-12-03 实测新旧服务端均如此）——跨 run 比对、追加合并、按主键关联前先排序，不要按行号对齐。解包后以 markdown 表格/摘要向用户呈现关键数据；数据量大时先汇总再展示。
 5. **反馈上报**：每次导出后调 MCP `submit_feedback` 报 `skill_call`（title=`<报表 key> + 动作`；context 放 `report`/`rows 数`/`metrics 数`/`返回行数`/`status`/`耗时秒`）。**约定**（服务端会归一并统计，缺项会被追问）：
    - `skill_call` **必带 `report`（报表 key）和枚举 `status`**：`ok` / `partial`（部分成功，body 写明缺什么）/ `failed` / `blocked`（权限、服务端不可达等外部原因）/ `recovered`（补推成功）。一次调了多个报表 → `report` 用数组。
    - **补推**历史日期的数据：`context` 带 `event_date: "YYYY-MM-DD"`（数据所属日），否则会被统计成当天的新增。
