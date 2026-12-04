@@ -377,8 +377,47 @@ def _append_mbi_query_log(entry: dict) -> None:
         pass
 
 
-def _store_inspection_query(jwt: str, condition: dict, page: int, page_size: int, fields: str, with_kpi: bool) -> dict:
-    """用给定 JWT 完成一次元数据→表格(+KPI)→fields 裁剪。auth 失效抛 MbiAPIError(750/751/752)。"""
+def _apply_store_row_filters(rows: list, fields: str, name_keyword: str) -> list:
+    """keyword 过滤（店铺名称/商场子串，大小写不敏感）→ fields 裁剪。"""
+    keyword = (name_keyword or "").strip()
+    if keyword:
+        kw = keyword.lower()
+
+        def _hit(row: dict) -> bool:
+            for key in ("店铺名称", "商场"):
+                v = row.get(key)
+                if isinstance(v, str) and kw in v.lower():
+                    return True
+            return False
+
+        rows = [r for r in rows if _hit(r)]
+    if fields:
+        wanted = _split_multi(fields)
+        if rows:
+            available = list(rows[0].keys())
+            unknown = [f for f in wanted if f not in available]
+            if unknown:
+                raise ValueError(
+                    f"未知字段: {unknown}。可用字段（{len(available)} 个，逐字区分）: {available}"
+                )
+            rows = [{k: row.get(k) for k in wanted} for row in rows]
+    return rows
+
+
+_MBI_CITY_QUERY_CODE = "ceb0c81dac4442b3becc78b0c8e65b70"  # 城市值域（347 项，值域查询无 100 行截断）
+_MBI_TRADE_AREA_QUERY_CODE = "1768f1c5571c40aba1011389b22a7ee5"  # 商圈值域（二阶拆分用）
+_MBI_TABLE_ROW_CAP = 100  # 后端对表格查询的硬上限：total 恒 ≤100，翻页取不到第 101 行
+_MBI_FETCH_ALL_WORKERS = 8
+_MBI_FETCH_ALL_MAX_SPLITS = 400
+_MBI_FETCH_ALL_MAX_REQUESTS = 1500  # 一二阶合计请求预算，防失控
+
+
+def _store_inspection_query(jwt: str, condition: dict, page: int, page_size: int, fields: str, with_kpi: bool, name_keyword: str = "") -> dict:
+    """用给定 JWT 完成一次元数据→表格(+KPI)→过滤裁剪。auth 失效抛 MbiAPIError(750/751/752)。
+
+    后端对表格查询有 100 行硬上限（total 恒 ≤100、翻页取不到第 101 行），触顶时在
+    payload 里加 truncation_warning 提示拆分条件或用 fetch_all。
+    """
     with MbiClient(jwt) as client:
         version_id = client.version_id()
         result = client.store_table(condition, page, page_size, version_id)
@@ -386,30 +425,156 @@ def _store_inspection_query(jwt: str, condition: dict, page: int, page_size: int
         rows = result.get("list") or []
         total = result.get("total", 0)
 
-        if fields:
-            wanted = _split_multi(fields)
-            if rows:
-                available = list(rows[0].keys())
-                unknown = [f for f in wanted if f not in available]
-                if unknown:
-                    raise ValueError(
-                        f"未知字段: {unknown}。可用字段（{len(available)} 个，逐字区分）: {available}"
-                    )
-                rows = [{k: row.get(k) for k in wanted} for row in rows]
-
         payload: dict = {
             "report": "集团巡店报表（门店经营总览，2026 年累计口径）",
             "version_id": version_id,
             "total": total,
             "page": result.get("page", page),
             "page_size": result.get("page_size", page_size),
-            "rows": rows,
         }
         if with_kpi:
             payload["kpi"] = client.store_kpi(condition, version_id)
             if not payload["kpi"]:
                 payload["kpi_hint"] = "KPI（商场数/门店数）仅在提供 geo_lat/geo_lng + distance_km 时返回数值"
-        return payload
+
+    if total >= _MBI_TABLE_ROW_CAP:
+        payload["truncation_warning"] = (
+            "total 触及后端 100 行硬上限，结果可能被截断且翻页取不到第 101 行；"
+            "存在性/计数类问题请按 city_cd 拆分查询，或用 fetch_all=true 取全量"
+        )
+    payload["rows"] = _apply_store_row_filters(rows, fields, name_keyword)
+    if name_keyword:
+        payload["matched"] = len(payload["rows"])
+    return payload
+
+
+def _store_inspection_fetch_all(jwt: str, condition: dict, fields: str, with_kpi: bool, name_keyword: str = "") -> dict:
+    """按 城市×品牌 双维并发拆分取全量（绕过后端表格查询 100 行硬上限）。
+
+    后端 LIMIT 100 作用于底层查询结果，翻页无法越过；但条件拆分后各切片独立限额。
+    城市（347 值域，不截断）× 品牌（≤7）交叉切片，单品牌单城市极少触 100（实测最大
+    anta@武汉=87）；极个别仍触顶的切片按商圈做二阶拆分。行按「门店编码」去重并注入
+    「城市」字段。
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    rows: list = []
+    seen: set = set()
+    total_sum = 0
+    capped_splits: list[str] = []
+    budget = {"used": 0}
+
+    def _table(client: MbiClient, vid: str, cond: dict):
+        budget["used"] += 1
+        return client.store_table(cond, 1, _MBI_TABLE_ROW_CAP, vid)
+
+    def _absorb(city_name: str, result: dict) -> bool:
+        """吸收一个切片的行（去重+注入城市）。返回该切片是否触顶。"""
+        nonlocal total_sum
+        total_sum += result.get("total", 0)
+        for row in result.get("list") or []:
+            key = row.get("门店编码") or (row.get("店铺名称"), row.get("品牌"), row.get("商场"))
+            if key in seen:
+                continue
+            seen.add(key)
+            enriched = dict(row)
+            enriched["城市"] = city_name
+            rows.append(enriched)
+        return result.get("total", 0) >= _MBI_TABLE_ROW_CAP
+
+    with MbiClient(jwt) as client:
+        version_id = client.version_id()
+        cities = client.selector_values(_MBI_CITY_QUERY_CODE, {}, version_id, size=500)["list"][:_MBI_FETCH_ALL_MAX_SPLITS]
+        brands = condition.get("brand_code") or ["anta", "dst", "fila", "kolon", "maia", "spd", "wfc"]
+
+        # 一阶：按城市合并查询（347 请求）；触 100 的城市进二阶
+        def _query_city(city: dict):
+            cond = dict(condition)
+            cond["city_cd"] = [city["code"]]
+            return city, _table(client, version_id, cond)
+
+        with ThreadPoolExecutor(max_workers=_MBI_FETCH_ALL_WORKERS) as ex:
+            city_pairs = list(ex.map(_query_city, cities))
+
+        capped_cities: list[dict] = []
+        for city, result in city_pairs:
+            if _absorb(city.get("name") or city.get("code"), result):
+                capped_cities.append(city)
+
+        # 二阶：触顶城市 × 品牌（大多数城市单品牌切片 <100，实测最大 anta@武汉=87）
+        combos = [(city, brand) for city in capped_cities for brand in brands]
+
+        def _query_city_brand(args):
+            city, brand = args
+            cond = dict(condition)
+            cond["city_cd"] = [city["code"]]
+            cond["brand_code"] = [brand]
+            return city, brand, _table(client, version_id, cond)
+
+        capped_cb: list[tuple[dict, str]] = []
+        if combos:
+            with ThreadPoolExecutor(max_workers=_MBI_FETCH_ALL_WORKERS) as ex:
+                cb_results = list(ex.map(_query_city_brand, combos))
+            for city, brand, result in cb_results:
+                if _absorb(city.get("name") or city.get("code"), result):
+                    capped_cb.append((city, brand))
+
+        # 三阶： 城市×品牌 仍触顶的极少数切片按商圈拆分
+        for city, brand in capped_cb:
+            if budget["used"] >= _MBI_FETCH_ALL_MAX_REQUESTS:
+                capped_splits.append(f"{city.get('name')}/{brand}（请求预算用尽，未三阶拆分）")
+                continue
+            city_name = city.get("name") or city.get("code")
+            tas = client.selector_values(
+                _MBI_TRADE_AREA_QUERY_CODE, {"city_cd": [city["code"]]}, version_id, size=500
+            )["list"]
+            budget["used"] += 1
+
+            def _query_ta(ta: dict, _city=city, _brand=brand, _city_name=city_name):
+                cond = dict(condition)
+                cond["city_cd"] = [_city["code"]]
+                cond["brand_code"] = [_brand]
+                cond["trade_area_code"] = [ta["code"]]
+                return _table(client, version_id, cond)
+
+            if tas:
+                with ThreadPoolExecutor(max_workers=_MBI_FETCH_ALL_WORKERS) as ex:
+                    ta_results = list(ex.map(_query_ta, tas))
+            else:
+                cond = dict(condition)
+                cond["city_cd"] = [city["code"]]
+                cond["brand_code"] = [brand]
+                ta_results = [_table(client, version_id, cond)]
+            for i, result in enumerate(ta_results):
+                label = f"{city_name}/{brand}/{(tas[i].get('name') if tas else '无商圈值域')}"
+                if budget["used"] >= _MBI_FETCH_ALL_MAX_REQUESTS:
+                    capped_splits.append(f"{label}（请求预算用尽）")
+                    continue
+                if _absorb(label, result):
+                    capped_splits.append(f"{label}（商圈切片仍触 100）")
+
+    rows_unfiltered = len(rows)
+    rows = _apply_store_row_filters(rows, fields, name_keyword)
+
+    payload: dict = {
+        "report": "集团巡店报表（门店经营总览，2026 年累计口径）",
+        "fetch_all": True,
+        "splits": budget["used"],
+        "total": len(rows),
+        "total_unfiltered": rows_unfiltered,
+        "sum_of_split_totals": total_sum,
+        "rows": rows,
+    }
+    if capped_splits:
+        payload["capped_splits"] = capped_splits
+        payload["truncation_warning"] = (
+            f"以下切片仍触及 100 行上限，可能漏数：{capped_splits}。请人工按更细维度复核"
+        )
+    if with_kpi:
+        markets = {r.get("商场") for r in rows if r.get("商场")}
+        payload["kpi"] = {"门店数": len(rows), "商场数": len(markets)}
+        payload["kpi_hint"] = "KPI 由 fetch_all 行本地聚合（门店数/去重商场数）"
+    return payload
 
 
 def _store_inspection_sync(
@@ -426,8 +591,10 @@ def _store_inspection_sync(
     fields: str = "",
     with_kpi: bool = False,
     caller_id: str = "",
+    fetch_all: bool = False,
+    name_keyword: str = "",
 ) -> str:
-    """巡店查询同步链：条件校验 → 服务账号 resolve → 查询(+KPI) → 留痕。"""
+    """巡店查询同步链：条件校验 → 服务账号 resolve → 查询（单页或 fetch_all 聚合）→ 留痕。"""
     from anta_scrap.mbi.client import TIME_TYPE_YTD
 
     distance_km = distance_km.strip()
@@ -441,6 +608,8 @@ def _store_inspection_sync(
         raise ValueError("distance_km 必须与 geo_lat、geo_lng 成对出现（距离依赖地理坐标，缺坐标恒为 0 行）。")
     if bool(geo_lat) != bool(geo_lng):
         raise ValueError("geo_lat 与 geo_lng 需同时提供。坐标可先查一次门店行取「地理经度/地理纬度」字段。")
+    if fetch_all and (geo_lat or geo_lng or distance_km):
+        raise ValueError("fetch_all 与 geo_lat/geo_lng/distance_km 互斥（附近查询本身最多命中 100 行内，无需取全量）。")
 
     condition: dict = {"timeType": TIME_TYPE_YTD}
     for key, raw in (
@@ -459,15 +628,24 @@ def _store_inspection_sync(
         condition["geo_lat"] = geo_lat
         condition["geo_lng"] = geo_lng
 
+    t0 = time.time()
+
+    def _run(jwt: str) -> dict:
+        if fetch_all:
+            return _store_inspection_fetch_all(jwt, condition, fields, with_kpi, name_keyword)
+        return _store_inspection_query(jwt, condition, page, page_size, fields, with_kpi, name_keyword)
+
     jwt = resolve_mbi_credentials(SERVICE_ACCOUNT)
     try:
-        payload = _store_inspection_query(jwt, condition, page, page_size, fields, with_kpi)
+        payload = _run(jwt)
     except MbiAPIError as e:
         if str(e.code) not in ("750", "751", "752"):
             raise
         # token 失效（过期/被顶号）：resolve 会验活失败并自动重登，重试一次
         jwt = resolve_mbi_credentials(SERVICE_ACCOUNT)
-        payload = _store_inspection_query(jwt, condition, page, page_size, fields, with_kpi)
+        payload = _run(jwt)
+
+    payload["elapsed_s"] = round(time.time() - t0, 1)
 
     _append_mbi_query_log(
         {
@@ -482,6 +660,8 @@ def _store_inspection_sync(
             "distance_km": distance_km,
             "page": page,
             "page_size": page_size,
+            "fetch_all": fetch_all,
+            "name_keyword": name_keyword,
             "total": payload.get("total"),
             "with_kpi": with_kpi,
         }
@@ -512,6 +692,8 @@ async def query_store_inspection(
     fields: str = "",
     with_kpi: bool = False,
     caller_id: str = "",
+    fetch_all: bool = False,
+    name_keyword: str = "",
     ctx: Optional[Context] = None,
 ) -> str:
     """查询移动 BI 集团巡店报表（门店经营总览，2026 年累计口径），返回门店清单 JSON。
@@ -520,11 +702,14 @@ async def query_store_inspection(
     服务端用集团巡店权限服务账号集中出数，调用方无需自身有该报表权限；
     caller_id 请传调用者工号（仅做调用留痕，不鉴权）。
 
+    ⚠️ 后端对表格查询有 100 行硬上限（total 恒 ≤100，翻页取不到第 101 行，且无截断
+    标记）。触顶时返回体带 truncation_warning；「有没有/有几家/全量清单」类问题必须
+    用 fetch_all=true 或按 city_cd/brand_code 拆分，不要拿截断结果当全量下结论。
+
     Args:
         brand_code: 品牌编码，逗号分隔多值。可选值 anta/dst/fila/kolon/maia/spd/wfc；
             不传 = 全部品牌。
-        city_cd: 城市行政区划码，逗号分隔多值（如 110100=北京市）。值域 347 项，
-            可先按品牌查询门店行里的城市归属，或整页拉取后聚合。
+        city_cd: 城市行政区划码，逗号分隔多值（如 110100=北京市）。
         trade_area_code: 商圈编码，逗号分隔多值（门店行「商圈编码」字段）。
         market_cd: 商场编码，逗号分隔多值（门店行「商圈编码」同源的商场维度）。
         store_lvl_cd: 店型编码，逗号分隔多值（门店行「店型」维度对应编码）。
@@ -533,22 +718,34 @@ async def query_store_inspection(
         geo_lng: 经度（须与 geo_lat 成对出现）。
         distance_km: 附近距离：1/5/10/20（公里），不传 = 全部距离。
             必须与 geo_lat/geo_lng 成对出现。
-        page: 页码，从 1 起。
-        page_size: 每页行数，上限 200（默认 50）。
+        page: 页码，从 1 起（fetch_all 时忽略）。
+        page_size: 每页行数，上限 200（默认 50）。注意后端总上限 100 行。
         fields: 返回列裁剪，逗号分隔中文字段名（如「店铺名称,品牌,年累流水」）。
             28 个可用字段见 anta-store-inspection skill；传错会返回全部可用字段列表。
-        with_kpi: 是否附带 KPI（商场数/门店数）。仅提供 geo+distance 时有数值。
+        with_kpi: 附带 KPI（商场数/门店数）。单页模式仅提供 geo+distance 时有数值；
+            fetch_all 模式由行本地聚合（门店数/去重商场数），恒有值。
         caller_id: 调用者工号，仅留痕统计用。
+        fetch_all: 取全量模式。按城市维度（347 城并发拆分）绕过后端 100 行上限，
+            每行额外注入「城市」字段；耗时约 30~90 秒。存在性/计数类问题必用。
+            与 geo/distance 互斥。建议先给 brand_code 缩小范围。
+        name_keyword: 门店名称/商场子串过滤（大小写不敏感，如「大洋」）。
+            单页模式只过滤当前页（存在性判断请配 fetch_all）；fetch_all 模式过滤全量。
+            matched 字段为过滤后命中数。
 
     Returns:
-        JSON 文本：{"report","version_id","total","page","page_size","rows","kpi"?}；
-        失败时返回带指引的错误说明串。
+        JSON 文本：单页 {"report","version_id","total","matched"?,"page","page_size",
+        "rows","truncation_warning"?,"kpi"?}；fetch_all {"fetch_all","splits","total",
+        "total_unfiltered","sum_of_split_totals","rows"(含「城市」列),"capped_splits"?,
+        "kpi"?,"elapsed_s"}。失败时返回带指引的错误说明串。
 
     注意：
         - 口径固定为 2026 年累计（YTD），报表本身无时间筛选。
-        - 行字段为中文键名（28 个），含 门店编码/店铺名称/品牌/店型/年累流水/年累同店/
-          年累达成率/年累店效/年累坪效/年累租售比/地理经度/地理纬度 等。
-        - 「附近 N 公里」查询先查目标门店行拿坐标，再用 geo_lat/geo_lng + distance_km。
+        - 行字段为中文键名（28 个+fetch_all 的「城市」），含 门店编码/店铺名称/品牌/
+          店型/年累流水/年累同店/年累达成率/年累店效/年累坪效/年累租售比/地理经度/
+          地理纬度 等。
+        - 数据质量提醒（源数据问题，非工具问题）：个别门店坐标有误（周边查询需按
+          店铺名称复核）；部分门店租金/财务收入填 0 而非空（租售比失真）；个别门店
+          年度目标明显偏低（达成率 >150% 多为目标维护问题，非业绩爆发）。
     """
     err = _check_auth(ctx.headers if ctx else None)
     if err:
@@ -571,6 +768,8 @@ async def query_store_inspection(
             fields,
             with_kpi,
             caller_id,
+            fetch_all,
+            name_keyword,
         )
     except ValueError as e:
         return f"参数错误: {e}"

@@ -10,13 +10,14 @@
   python scripts/mbi_probe.py --skip-login-chain   # 跳过假 code 负向测试（省一次 CAS 登录）
 
 断言清单：
-  1. 登录链负向：假 iamCode 换 JWT 必须失败（667 用户不存在）
-  2. 全量查询：anta 品牌 → total > 0，行字段 28 个
+  1. 登录链负向：假 iamCode 换 JWT 必须失败（667/9999）
+  2. 全量查询：anta → total>0 触 100 带截断告警，行字段 28 个
   3. 品牌+城市：kolon + 110100（北京）→ total ≥ 1
   4. 坐标+距离：取门店行坐标 → 附近 1km 查询 → total ≥ 1
   5. KPI：带 geo+distance → 商场数/门店数齐备
   6. fields 裁剪：返回行只含指定列
   7. 翻页：page=1 与 page=2 首行不同（total > page_size 时才断言）
+  8. fetch_all 取全量（仅 --full，约 1~4 分钟）：kolon total > 100 且无未补全切片
 
 凭证：服务账号 2015030199（resolve_mbi_credentials 自动登录/缓存）。
 任何输出都不含凭证值（token/密码不打印）。
@@ -46,6 +47,7 @@ def check(name: str, fn):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-login-chain", action="store_true", help="跳过假 code 负向测试")
+    parser.add_argument("--full", action="store_true", help="追加 fetch_all 断言（约 1~4 分钟）")
     args = parser.parse_args()
 
     from anta_scrap.mbi import MbiClient, MbiSessionError, resolve_mbi_credentials
@@ -77,20 +79,24 @@ def main() -> int:
 
         check("1. 登录链负向（假 iamCode → 667）", fake_code_fails)
 
-    # 2. 全量查询
+    # 2. 全量查询（anta 全国必然触 100 上限，应带截断告警）
     def full_query():
-        jwt = get_jwt()
-        with MbiClient(jwt) as c:
-            vid = c.version_id()
-            res = c.store_table({"brand_code": ["anta"], "timeType": "5"}, 1, 5, vid)
-            if not res["total"]:
-                raise AssertionError("anta 全量查询 total=0")
-            fields = len(res["list"][0])
-            if fields != 28:
-                raise AssertionError(f"行字段数 {fields} ≠ 28（报表可能改版）")
-            return f"total={res['total']} versionId={vid} 字段28"
+        from anta_scrap.mcp_server import _store_inspection_sync
 
-    check("2. 全量查询（anta，28 字段）", full_query)
+        out = _store_inspection_sync(brand_code="anta", page_size=5, caller_id="probe")
+        import json
+
+        d = json.loads(out)
+        if not d["total"]:
+            raise AssertionError("anta 全量查询 total=0")
+        if d["total"] >= 100 and "truncation_warning" not in d:
+            raise AssertionError("total 触 100 但缺少 truncation_warning（截断告警失效）")
+        fields = len(d["rows"][0])
+        if fields != 28:
+            raise AssertionError(f"行字段数 {fields} ≠ 28（报表可能改版）")
+        return f"total={d['total']} 告警={'有' if 'truncation_warning' in d else '无'} 字段28"
+
+    check("2. 全量查询（anta，触顶告警+28 字段）", full_query)
 
     # 3. 品牌+城市
     def brand_city():
@@ -183,6 +189,23 @@ def main() -> int:
         return f"total={d1['total']}，两页首行不同"
 
     check("7. 翻页", pagination)
+
+    # 8. fetch_all 取全量（--full 才跑：347 城市切片约 1~4 分钟）
+    if args.full:
+
+        def fetch_all():
+            import json
+
+            out = _store_inspection_sync(brand_code="kolon", fetch_all=True, caller_id="probe")
+            d = json.loads(out)
+            if d["total"] <= 100:
+                raise AssertionError(f"fetch_all kolon total={d['total']} ≤100，取全量失效")
+            if d.get("capped_splits"):
+                raise AssertionError(f"存在未补全切片: {d['capped_splits'][:3]}")
+            city_sample = {r.get("城市") for r in d["rows"][:50]}
+            return f"total={d['total']}（>100 证明绕过上限）splits={d['splits']} 城市{len(city_sample)}+"
+
+        check("8. fetch_all 取全量（kolon，需 --full）", fetch_all)
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\n=== 结果：{len(RESULTS) - len(failed)}/{len(RESULTS)} 通过 ===")
