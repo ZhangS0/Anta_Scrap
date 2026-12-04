@@ -31,3 +31,6 @@ venv/
 # 虚拟环境
 .venv/
 .venv.broken/
+
+# 私密 skill：巡店报表(anta-store-inspection)仅本地分发,不入库不上 GitHub
+.claude/skills/anta-store-inspection/

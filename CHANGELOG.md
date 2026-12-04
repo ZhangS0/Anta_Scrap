@@ -12,6 +12,31 @@
 
 影响范围图标：🔴 需重启 MCP 服务端 ｜ 🟡 需用户动作（如重装依赖）｜ 🟢 无感（更新即生效）
 
+## [1.4.0] - 2026-12-04
+
+新增移动 BI（mbi.anta.com）集团巡店报表（rptId 743，门店经营总览，2026 年累计口径）的查询能力。
+**对既有使用端完全无感**：纯增量（新工具 + 新独立 skill），既有工具/模板/CSV 契约零变化；
+工具已存在但使用端不装对应 skill 就不会感知（隐藏报表机制）。
+
+🔴 **服务端（需重启 MCP 生效）**
+
+- **新工具 `query_store_inspection`**：移动 BI 集团巡店报表查询（门店清单 28 字段 + 附近 N 公里
+  坐标查询 + KPI 商场数/门店数），服务账号 2015030199 集中出数，调用端无需自身权限；
+  `caller_id` 仅留痕（~/.anta_scrap/mbi_query_log.jsonl）。入参与字段说明见独立 skill。
+- **新模块 `anta_scrap/mbi/`**：移动 BI 登录链（CAS client 100048 → OC code →
+  `/prod-api/admin/api/login` iamCode 三件套换 JWT，UA 绑定）+ 查询客户端 + 凭证缓存
+  （~/.anta_scrap/mbi_credentials.json，与 datav 凭证分文件）。751/750 token 失效自动重登重试一次。
+- 接口抓包与踩坑记录：`captures/mbi_report_743/README.md`；回归探针 `scripts/mbi_probe.py`（8 断言）。
+
+🟢 **使用端（按需安装，不装无感）**
+
+- 新独立 skill `anta-store-inspection`（**私密 skill：不入上游仓库、不进 update_agent 白名单**，
+  由维护者私有渠道分发拷贝，见其 INSTALL.md）：安装后门店相关问数（周边门店/商圈对比/城市门店
+  清单/店型结构/商场盘点）首选 `query_store_inspection`。**可独立使用**：自带 `anta_mcp_call.py`
+  副本与 MCP 注册说明（`claude mcp add` 命令 + `.mcp.json` 形态，服务器键名固定 `anta-bi`），
+  不依赖 anta-bi skill 是否安装。
+- `anta-bi` skill 零改动；agent_setup 体系零改动。
+
 ## [1.3.0] - 2026-12-03
 
 来源：2026-10-19~12-03 使用端反馈日志复盘（约 1,400 条、38 个上报账号）。**使用端无需同步更新**——服务端改动向后兼容：

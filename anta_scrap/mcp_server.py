@@ -1,10 +1,15 @@
-"""anta-scrap MCP 服务：streamable-http 常驻，暴露两个工具 export_report + submit_feedback。
+"""anta-scrap MCP 服务：streamable-http 常驻，暴露三个工具
+export_report + query_store_inspection + submit_feedback。
 
 登录+查询下沉到本服务：外网 agent 只传 账号 + 查询模板，服务端登录 → 导出 CSV →
 返回 CSV 全文文本。多用户凭证：按账号分别缓存 JWT（~/.anta_scrap/credentials.json），
 账号密码存 ~/.anta_scrap/accounts.json（明文 0600）；仅首次登录或登录失败时需传
 password，日常只传 username。报表/字段说明在 skill（anta-bi）的 references/ 里；
 新报表的连接知识由调用方模板内联 report_spec 携带（服务端免注册）。
+
+query_store_inspection：移动 BI（mbi.anta.com）集团巡店报表的查询工具（独立于 datav
+体系，走 anta_scrap/mbi/ 模块），服务账号集中出数，使用端无需自身有集团巡店权限。
+字段说明在独立 skill（anta-store-inspection）里。
 
 submit_feedback：agent 端结构化使用反馈（skill 调用记录 / 字段口径笔记 / 报表要求 /
 问题），按天追加到项目 feedback/ 目录（不入库），供维护者改进 skills 与字段指引。
@@ -25,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
 import sys
 import time
@@ -51,6 +57,14 @@ from anta_scrap.config import (
     project_version,
 )
 from anta_scrap.export import fetch_content
+from anta_scrap.mbi import (
+    MbiAPIError,
+    MbiPasswordRequired,
+    MbiSessionError,
+    MbiClient,
+    resolve_mbi_credentials,
+)
+from anta_scrap.mbi.auth import SERVICE_ACCOUNT
 from anta_scrap.templates import TemplateError, template_to_params
 
 API_KEY = os.environ.get("ANTA_MCP_API_KEY", "").strip()
@@ -337,6 +351,235 @@ async def export_report(
         return f"字段未找到（字段名需与 BI 逐字一致）: {e}"
     except AntaAPIError as e:
         return f"查询/导出失败: {e}"
+    except Exception as e:  # 兜底，避免服务端异常静默吞掉
+        return f"未知错误: {type(e).__name__}: {e}{_where(e)}"
+
+
+# ---------- 巡店报表（移动 BI，服务账号集中出数） ----------
+
+_MBI_QUERY_LOG = Path(os.path.expanduser("~")) / ".anta_scrap" / "mbi_query_log.jsonl"
+_MBI_MAX_PAGE_SIZE = 200
+_MBI_DISTANCE_VALUES = ("1", "5", "10", "20")
+
+
+def _split_multi(value: str) -> list[str]:
+    """逗号分隔多值参数 → 去空白列表。"""
+    return [v.strip() for v in value.split(",") if v.strip()]
+
+
+def _append_mbi_query_log(entry: dict) -> None:
+    """调用留痕（caller_id 审计），按行追加 JSONL；失败不影响主流程。"""
+    try:
+        _MBI_QUERY_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(_MBI_QUERY_LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass
+
+
+def _store_inspection_query(jwt: str, condition: dict, page: int, page_size: int, fields: str, with_kpi: bool) -> dict:
+    """用给定 JWT 完成一次元数据→表格(+KPI)→fields 裁剪。auth 失效抛 MbiAPIError(750/751/752)。"""
+    with MbiClient(jwt) as client:
+        version_id = client.version_id()
+        result = client.store_table(condition, page, page_size, version_id)
+
+        rows = result.get("list") or []
+        total = result.get("total", 0)
+
+        if fields:
+            wanted = _split_multi(fields)
+            if rows:
+                available = list(rows[0].keys())
+                unknown = [f for f in wanted if f not in available]
+                if unknown:
+                    raise ValueError(
+                        f"未知字段: {unknown}。可用字段（{len(available)} 个，逐字区分）: {available}"
+                    )
+                rows = [{k: row.get(k) for k in wanted} for row in rows]
+
+        payload: dict = {
+            "report": "集团巡店报表（门店经营总览，2026 年累计口径）",
+            "version_id": version_id,
+            "total": total,
+            "page": result.get("page", page),
+            "page_size": result.get("page_size", page_size),
+            "rows": rows,
+        }
+        if with_kpi:
+            payload["kpi"] = client.store_kpi(condition, version_id)
+            if not payload["kpi"]:
+                payload["kpi_hint"] = "KPI（商场数/门店数）仅在提供 geo_lat/geo_lng + distance_km 时返回数值"
+        return payload
+
+
+def _store_inspection_sync(
+    brand_code: str = "",
+    city_cd: str = "",
+    trade_area_code: str = "",
+    market_cd: str = "",
+    store_lvl_cd: str = "",
+    geo_lat: str = "",
+    geo_lng: str = "",
+    distance_km: str = "",
+    page: int = 1,
+    page_size: int = 50,
+    fields: str = "",
+    with_kpi: bool = False,
+    caller_id: str = "",
+) -> str:
+    """巡店查询同步链：条件校验 → 服务账号 resolve → 查询(+KPI) → 留痕。"""
+    from anta_scrap.mbi.client import TIME_TYPE_YTD
+
+    distance_km = distance_km.strip()
+    geo_lat, geo_lng = geo_lat.strip(), geo_lng.strip()
+    if distance_km and distance_km not in _MBI_DISTANCE_VALUES:
+        raise ValueError(
+            f"distance_km 只支持 {'/'.join(_MBI_DISTANCE_VALUES)}（对应附近 N 公里），"
+            f"或不传（全部距离）。收到: {distance_km!r}"
+        )
+    if distance_km and not (geo_lat and geo_lng):
+        raise ValueError("distance_km 必须与 geo_lat、geo_lng 成对出现（距离依赖地理坐标，缺坐标恒为 0 行）。")
+    if bool(geo_lat) != bool(geo_lng):
+        raise ValueError("geo_lat 与 geo_lng 需同时提供。坐标可先查一次门店行取「地理经度/地理纬度」字段。")
+
+    condition: dict = {"timeType": TIME_TYPE_YTD}
+    for key, raw in (
+        ("brand_code", brand_code),
+        ("city_cd", city_cd),
+        ("trade_area_code", trade_area_code),
+        ("market_cd", market_cd),
+        ("store_lvl_cd", store_lvl_cd),
+    ):
+        values = _split_multi(raw)
+        if values:
+            condition[key] = values
+    if distance_km:
+        condition["distance_cd"] = [distance_km]
+    if geo_lat:
+        condition["geo_lat"] = geo_lat
+        condition["geo_lng"] = geo_lng
+
+    jwt = resolve_mbi_credentials(SERVICE_ACCOUNT)
+    try:
+        payload = _store_inspection_query(jwt, condition, page, page_size, fields, with_kpi)
+    except MbiAPIError as e:
+        if str(e.code) not in ("750", "751", "752"):
+            raise
+        # token 失效（过期/被顶号）：resolve 会验活失败并自动重登，重试一次
+        jwt = resolve_mbi_credentials(SERVICE_ACCOUNT)
+        payload = _store_inspection_query(jwt, condition, page, page_size, fields, with_kpi)
+
+    _append_mbi_query_log(
+        {
+            "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "caller_id": caller_id or "",
+            "brand_code": brand_code,
+            "city_cd": city_cd,
+            "trade_area_code": trade_area_code,
+            "market_cd": market_cd,
+            "store_lvl_cd": store_lvl_cd,
+            "geo": f"{geo_lat},{geo_lng}",
+            "distance_km": distance_km,
+            "page": page,
+            "page_size": page_size,
+            "total": payload.get("total"),
+            "with_kpi": with_kpi,
+        }
+    )
+    return json.dumps(payload, ensure_ascii=False, default=str)
+
+
+@mcp.tool(
+    name="query_store_inspection",
+    annotations=ToolAnnotations(
+        read_only_hint=True,
+        destructive_hint=False,
+        idempotent_hint=True,
+        open_world_hint=False,
+    ),
+)
+async def query_store_inspection(
+    brand_code: str = "",
+    city_cd: str = "",
+    trade_area_code: str = "",
+    market_cd: str = "",
+    store_lvl_cd: str = "",
+    geo_lat: str = "",
+    geo_lng: str = "",
+    distance_km: str = "",
+    page: int = 1,
+    page_size: int = 50,
+    fields: str = "",
+    with_kpi: bool = False,
+    caller_id: str = "",
+    ctx: Optional[Context] = None,
+) -> str:
+    """查询移动 BI 集团巡店报表（门店经营总览，2026 年累计口径），返回门店清单 JSON。
+
+    门店相关问数（周边门店/商圈对比/城市门店清单/店型结构/商场盘点）的首选工具。
+    服务端用集团巡店权限服务账号集中出数，调用方无需自身有该报表权限；
+    caller_id 请传调用者工号（仅做调用留痕，不鉴权）。
+
+    Args:
+        brand_code: 品牌编码，逗号分隔多值。可选值 anta/dst/fila/kolon/maia/spd/wfc；
+            不传 = 全部品牌。
+        city_cd: 城市行政区划码，逗号分隔多值（如 110100=北京市）。值域 347 项，
+            可先按品牌查询门店行里的城市归属，或整页拉取后聚合。
+        trade_area_code: 商圈编码，逗号分隔多值（门店行「商圈编码」字段）。
+        market_cd: 商场编码，逗号分隔多值（门店行「商圈编码」同源的商场维度）。
+        store_lvl_cd: 店型编码，逗号分隔多值（门店行「店型」维度对应编码）。
+        geo_lat: 纬度（可与 distance_km 搭配做「附近 N 公里」查询）。
+            建议先查目标门店行取「地理纬度」字段。
+        geo_lng: 经度（须与 geo_lat 成对出现）。
+        distance_km: 附近距离：1/5/10/20（公里），不传 = 全部距离。
+            必须与 geo_lat/geo_lng 成对出现。
+        page: 页码，从 1 起。
+        page_size: 每页行数，上限 200（默认 50）。
+        fields: 返回列裁剪，逗号分隔中文字段名（如「店铺名称,品牌,年累流水」）。
+            28 个可用字段见 anta-store-inspection skill；传错会返回全部可用字段列表。
+        with_kpi: 是否附带 KPI（商场数/门店数）。仅提供 geo+distance 时有数值。
+        caller_id: 调用者工号，仅留痕统计用。
+
+    Returns:
+        JSON 文本：{"report","version_id","total","page","page_size","rows","kpi"?}；
+        失败时返回带指引的错误说明串。
+
+    注意：
+        - 口径固定为 2026 年累计（YTD），报表本身无时间筛选。
+        - 行字段为中文键名（28 个），含 门店编码/店铺名称/品牌/店型/年累流水/年累同店/
+          年累达成率/年累店效/年累坪效/年累租售比/地理经度/地理纬度 等。
+        - 「附近 N 公里」查询先查目标门店行拿坐标，再用 geo_lat/geo_lng + distance_km。
+    """
+    err = _check_auth(ctx.headers if ctx else None)
+    if err:
+        return err
+    page_size = max(1, min(int(page_size), _MBI_MAX_PAGE_SIZE))
+    page = max(1, int(page))
+    try:
+        return await asyncio.to_thread(
+            _store_inspection_sync,
+            brand_code,
+            city_cd,
+            trade_area_code,
+            market_cd,
+            store_lvl_cd,
+            geo_lat,
+            geo_lng,
+            distance_km,
+            page,
+            page_size,
+            fields,
+            with_kpi,
+            caller_id,
+        )
+    except ValueError as e:
+        return f"参数错误: {e}"
+    except MbiPasswordRequired as e:
+        return f"需要密码: {e}"
+    except MbiSessionError as e:
+        return f"移动 BI 登录失败（账号密码可能错误或触发验证码）: {e}"
+    except MbiAPIError as e:
+        return f"巡店查询失败: {e}"
     except Exception as e:  # 兜底，避免服务端异常静默吞掉
         return f"未知错误: {type(e).__name__}: {e}{_where(e)}"
 
